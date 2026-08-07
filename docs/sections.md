@@ -2,7 +2,9 @@
 
 <div class="panel-banner panel-sections"><span class="dot"></span> Sections & layout panel</div>
 
-This is the densest part of the file. Three different structures work together under the `sections` key. This chapter takes them one at a time.
+**The `layout` tree**: a recursive array of "containers" (rows/columns) that can themselves contain other containers.
+
+**The `sectionsDict` dictionary**: an object mapping each section *name* used in the layout to its settings (size, alignment, visibility...).
 
 <span class="pip-legend">
   <span><i class="pip pip-string">S</i> string</span>
@@ -11,20 +13,6 @@ This is the densest part of the file. Three different structures work together u
   <span><i class="pip pip-array">[]</i> array</span>
   <span><i class="pip pip-object">{}</i> object</span>
 </span>
-
-## Why arrays? {#why-arrays}
-
-The confusion almost always comes from the same place: seeing `[ ]` where `{ }` was expected. Here's the rule.
-
-::: tip Rule of thumb
-Whenever the game can have **more than one** of something (several sections shown side by side, several tokens, several formats...), it's an **array** `[ ]` of objects, one per instance. Whenever there's only **one** of something at that level (the mulligan settings, the general info), it's an **object** `{ }`.
-:::
-
-Three arrays of objects intersect under `sections`. It's their nesting, not any one of them alone, that makes the whole thing hard to read at a glance.
-
-1. **The `layout` tree**: a recursive array of "containers" (rows/columns) that can themselves contain other containers.
-2. **The `sectionsDict` dictionary**: not an array, an object mapping each section *name* used in the layout to its settings (size, alignment, visibility...).
-3. **Custom sections**: a special section type whose visual content is itself described by a tree of objects (a small UI language).
 
 ## The layout tree {#the-layout-tree}
 

@@ -61,10 +61,9 @@ export default defineConfig({
       {
         text: '🧩 Sections & layout',
         items: [
-          { text: 'Why arrays?', link: '/sections#why-arrays' },
           { text: 'The layout tree', link: '/sections#the-layout-tree' },
           { text: 'Shared zone', link: '/sections#shared-zone' },
-          { text: 'sectionsDict', link: '/sections#sectionsdict' },
+          { text: 'The sectionsDict', link: '/sections#sectionsdict' },
           { text: 'Extra decks', link: '/sections#extra-decks' },
           { text: 'Auto-play destinations', link: '/sections#auto-play-destinations' },
           { text: 'Custom sections', link: '/sections#custom-sections' },
