@@ -1,0 +1,146 @@
+/**
+ * TCG Arena palette, mapped onto VitePress's theming variables.
+ * Source values (from the app's SCSS):
+ *   --main-color: #e94560
+ *   --app-bg: #1a1a22
+ *   --bs-body-bg: #18293d
+ *   --bs-body-bg-secondary: #191e2b
+ *
+ * To retheme later: change the six values below, nothing else.
+ */
+:root,
+.dark{
+  --tcg-main: #e94560;
+  --tcg-main-light: #ff6b81;
+  --tcg-main-dark: #c22d47;
+  --tcg-app-bg: #1a1a22;
+  --tcg-body-bg: #18293d;
+  --tcg-body-bg-2: #191e2b;
+
+  /* Brand */
+  --vp-c-brand-1: var(--tcg-main);
+  --vp-c-brand-2: var(--tcg-main-light);
+  --vp-c-brand-3: var(--tcg-main-dark);
+  --vp-c-brand-soft: rgba(233, 69, 96, 0.16);
+
+  /* Backgrounds */
+  --vp-c-bg: var(--tcg-app-bg);
+  --vp-c-bg-alt: var(--tcg-body-bg-2);
+  --vp-c-bg-elv: var(--tcg-body-bg);
+  --vp-c-gutter: var(--tcg-body-bg-2);
+
+  /* Sidebar / nav */
+  --vp-sidebar-bg-color: var(--tcg-body-bg-2);
+  --vp-nav-bg-color: var(--tcg-app-bg);
+  --vp-c-divider: rgba(233, 236, 245, 0.10);
+
+  /* Text */
+  --vp-c-text-1: #EDEEF3;
+  --vp-c-text-2: #B6BAC8;
+  --vp-c-text-3: #7d8296;
+
+  /* Code blocks */
+  --vp-code-block-bg: var(--tcg-body-bg-2);
+  --vp-code-color: var(--tcg-main-light);
+
+  /* Buttons */
+  --vp-button-brand-bg: var(--tcg-main);
+  --vp-button-brand-hover-bg: var(--tcg-main-light);
+  --vp-button-brand-active-bg: var(--tcg-main-dark);
+  --vp-button-brand-text: #ffffff;
+
+  /* Field-type pips (used by FieldGroup.vue) */
+  --pip-string: #4ea8de;
+  --pip-number: #e9c46a;
+  --pip-boolean: var(--tcg-main);
+  --pip-array: #52b788;
+  --pip-object: #9d4edd;
+
+  /* Home hero gradient */
+  --vp-home-hero-name-color: var(--tcg-main);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, var(--tcg-main) 30%, var(--tcg-body-bg) 60%);
+  --vp-home-hero-image-filter: blur(64px);
+}
+
+.VPHero .name{ color: var(--tcg-main) !important; }
+
+/* ===== Width fix ===== */
+/* VitePress hard-caps the doc content at ~688px whenever a left sidebar is
+   present (`.VPDoc.has-sidebar .content`), regardless of the right-hand
+   outline. Removing the outline alone doesn't touch that rule. Instead of
+   guessing the exact px value to out-specificity, just remove the cap on
+   every element that could be carrying it and let the container's own
+   max-width (below) be the only limit. */
+:root{
+  --vp-layout-max-width: 1600px;
+}
+.VPDoc .container{
+  max-width: 1400px !important;
+}
+.VPDoc .content,
+.VPDoc .content-container,
+.VPDoc .vp-doc{
+  max-width: none !important;
+  width: 100% !important;
+}
+.VPDoc .aside{
+  display: none !important;
+}
+
+/* ===== Panel banners — one clearly-colored identity per major page ===== */
+.panel-banner{
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; margin: 4px 0 32px;
+  border: 1px solid var(--vp-c-divider); border-left-width: 3px;
+  border-radius: 6px; background: var(--vp-c-bg-alt);
+  font-family: var(--vp-font-family-mono); font-size: .74rem;
+  text-transform: uppercase; letter-spacing: .09em; color: var(--vp-c-text-2);
+}
+.panel-banner .dot{ width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.panel-deckbuilding{ border-left-color: var(--pip-number); }
+.panel-deckbuilding .dot{ background: var(--pip-number); }
+.panel-gameplay{ border-left-color: var(--tcg-main); }
+.panel-gameplay .dot{ background: var(--tcg-main); }
+.panel-sections{ border-left-color: var(--pip-string); }
+.panel-sections .dot{ background: var(--pip-string); }
+.panel-content{ border-left-color: var(--pip-array); }
+.panel-content .dot{ background: var(--pip-array); }
+
+/* Wrapper for hand-written SVG diagrams: local horizontal scroll instead of
+   ever letting a diagram push the whole page wider. */
+.diagram-scroll{
+  overflow-x: auto; background: var(--vp-c-bg-alt);
+  border: 1px solid var(--vp-c-divider); border-radius: 6px;
+  padding: 14px; margin: 20px 0;
+}
+.diagram-scroll svg{ display: block; }
+
+/* ===== Type-pip legend (used at the top of Deck building / Gameplay / Sections pages) ===== */
+.pip-legend{
+  display:flex; flex-wrap:wrap; gap:16px; margin:16px 0 32px; padding:10px 14px;
+  background:var(--vp-c-bg-alt); border:1px solid var(--vp-c-divider); border-radius:6px;
+  font-size:.8rem; color:var(--vp-c-text-3);
+}
+.pip-legend span{ display:flex; align-items:center; gap:6px; }
+.pip-legend .pip{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:20px; height:18px; padding:0 4px; border-radius:4px;
+  font-family:var(--vp-font-family-mono); font-size:.6rem; font-weight:700; color:#12121a;
+}
+.pip-legend .pip-string{background:var(--pip-string)}
+.pip-legend .pip-number{background:var(--pip-number)}
+.pip-legend .pip-boolean{background:var(--pip-boolean); color:#fff}
+.pip-legend .pip-array{background:var(--pip-array)}
+.pip-legend .pip-object{background:var(--pip-object); color:#fff}
+
+/* This site is dark-only (it's built around the TCG Arena dark palette) —
+   hide VitePress's light/dark switch everywhere it can appear. */
+.VPSwitchAppearance,
+.VPNavBarAppearance,
+.VPSidebarNav .appearance,
+div[class*="appearance"]{
+  display: none !important;
+}
+
+/* Required/optional badges and type pips rely on custom.css vars,
+   the actual styling for those lives in FieldGroup.vue's scoped <style>. */
