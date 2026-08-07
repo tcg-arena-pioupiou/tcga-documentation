@@ -6,9 +6,10 @@ export default defineConfig({
   appearance: 'dark', // default appearance; the light/dark switch itself is hidden in custom.css — this site is dark-only
   cleanUrls: true,
 
-  // If you deploy to https://<user>.github.io/<repo>/, set base to '/<repo>/'.
-  // If you deploy to a custom domain or a *.github.io root, leave it as '/'.
-  base: '/tcga-documentation/',
+  // Custom domain (documentation.tcg-arena.fr) serves the site at the root —
+  // if you ever move back to the default *.github.io/<repo>/ URL, set this
+  // to '/<repo>/' instead.
+  base: '/',
 
   themeConfig: {
     nav: [
