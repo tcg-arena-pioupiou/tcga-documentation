@@ -51,8 +51,12 @@ This is the smallest valid file: a single section, nothing optional.
   },
   "gameplay": {
     "Standard": {
-      "mulligan": { "startingHandSize": 5 },
-      "newTurn": {},
+      "mulligan": { 
+        "startingHandSize": 5 
+      },
+      "newTurn": { 
+        "drawPerTurn": 1 
+      },
       "countersStartingValues": [],
       "sections": {
         "layout": {
@@ -84,7 +88,7 @@ Where the game's content lives: background images, prebuilt decks, and the card 
 
 ## Where to go next
 
-Five panels cover the rest of the format, each focused on one part of the file:
+Five panels cover the rest of the configuration, each focused on one specific part:
 
 <div class="card-grid">
   <a class="mini-card" href="/deck-building"><span class="dot dot-gold"></span><strong>Deck building</strong><br>Formats and deck-construction rules.</a>
