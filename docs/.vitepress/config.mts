@@ -8,7 +8,7 @@ export default defineConfig({
 
   // If you deploy to https://<user>.github.io/<repo>/, set base to '/<repo>/'.
   // If you deploy to a custom domain or a *.github.io root, leave it as '/'.
-  base: '/',
+  base: '/tcga-documentation/',
 
   themeConfig: {
     nav: [
