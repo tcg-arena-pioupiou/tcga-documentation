@@ -1,0 +1,904 @@
+[
+  {
+    "id": "general",
+    "title": "General information",
+    "description": "Top-level fields that identify the game and its global behaviour.",
+    "fields": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": "Name of the game, shown in the game picker.",
+        "example": "\"Star wars unlimited\""
+      },
+      {
+        "name": "menuBackgroundImage",
+        "type": "string",
+        "required": false,
+        "description": "URL of a background image for the menu screen.",
+        "example": "\"https://example.com/bg.jpg\""
+      },
+      {
+        "name": "cardRotation",
+        "type": "number",
+        "required": false,
+        "description": "Default rotation in degrees applied to cards, e.g. 90 for a game with landscape-oriented cards (Pokémon, Yu-Gi-Oh). Can also be set per format inside gameplay.<format>.",
+        "example": "90"
+      },
+      {
+        "name": "customHelp",
+        "type": "string",
+        "required": false,
+        "description": "Free-text help shown to players, for game-specific mechanics that aren't obvious from the UI. Supports \\n for line breaks.",
+        "example": "\"Drag a card onto the mana zone to add it as a resource.\""
+      },
+      {
+        "name": "translationsUrl",
+        "type": "string",
+        "required": false,
+        "description": "URL of a JSON file with UI and card text translations.",
+        "example": "\"https://example.com/translations.json\""
+      }
+    ]
+  },
+  {
+    "id": "deck-building",
+    "title": "deckBuilding",
+    "description": "Everything that happens before a game starts: which formats are offered and how deck legality is enforced.",
+    "fields": [
+      {
+        "name": "mainFilters",
+        "type": "array",
+        "required": true,
+        "description": "Filter names shown in the deck builder.",
+        "example": "[\"type\", \"cost\", \"aspects\"]"
+      },
+      {
+        "name": "costCurveIgnoredTypes",
+        "type": "array",
+        "required": false,
+        "description": "Card types excluded from the mana/cost curve chart.",
+        "example": "[\"Land\"]"
+      },
+      {
+        "name": "formats",
+        "type": "array",
+        "required": true,
+        "description": "One entry per playable format. Each entry is a full object — see \"formats[] entry\" below.",
+        "example": "[{ \"title\": \"Standard\", ... }]"
+      },
+      {
+        "name": "deckRulesets",
+        "type": "object",
+        "required": false,
+        "description": "Dictionary of deck-building rulesets, keyed by name and referenced by formats[].deckRuleset. Optional — a format without a matching ruleset simply has no min/max enforcement.",
+        "example": "{ \"Classic\": { ... } }"
+      }
+    ]
+  },
+  {
+    "id": "format-item",
+    "title": "formats[] entry",
+    "description": "One playable format, offered to the player when building a deck.",
+    "fields": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Display name in the format picker. Give it a distinct name from the matching gameplay key to avoid confusion — e.g. \"Standard format\" rather than reusing \"Standard\".",
+        "example": "\"Standard format\""
+      },
+      {
+        "name": "customCategories",
+        "type": "array",
+        "required": false,
+        "description": "Deck categories specific to this format (e.g. a separate \"Extra deck\" or \"Commander\" slot).",
+        "example": "[\"Extra deck\"]"
+      },
+      {
+        "name": "legalityCode",
+        "type": "string",
+        "required": false,
+        "description": "Code used to filter which cards are legal in this format.",
+        "example": "\"COR\""
+      },
+      {
+        "name": "gameplay",
+        "type": "string",
+        "required": true,
+        "description": "Must match a key under the top-level gameplay object — this is what determines the game rules once the deck is built.",
+        "example": "\"Standard\""
+      },
+      {
+        "name": "deckRuleset",
+        "type": "string",
+        "required": false,
+        "description": "Must match a key under deckBuilding.deckRulesets. Omit if the format has no ruleset restrictions.",
+        "example": "\"Classic\""
+      }
+    ]
+  },
+  {
+    "id": "deck-ruleset-item",
+    "title": "deckRulesets{} entry",
+    "description": "Construction rules referenced by one or more formats.",
+    "fields": [
+      {
+        "name": "checkCardLegality",
+        "type": "boolean",
+        "required": false,
+        "description": "If true, checks that every card carries the format's legalityCode.",
+        "example": "true"
+      },
+      {
+        "name": "general.min / max",
+        "type": "number",
+        "required": false,
+        "description": "Total number of cards allowed in the main deck.",
+        "example": "{ \"min\": 60 }"
+      },
+      {
+        "name": "general.maxPerCard",
+        "type": "number",
+        "required": false,
+        "description": "Maximum copies of a single card allowed.",
+        "example": "4"
+      },
+      {
+        "name": "categories",
+        "type": "array",
+        "required": false,
+        "description": "Per-category rules (e.g. exactly 1 Coconut card). An array because a ruleset can constrain several categories at once.",
+        "example": "[\n  {\n    \"category\": \"Coconut\",\n    \"min\": 1,\n    \"max\": 1\n  }\n]"
+      }
+    ]
+  },
+  {
+    "id": "gameplay-settings",
+    "title": "gameplay.<format> — general settings",
+    "description": "Match-wide settings that sit directly under a format's gameplay block, alongside mulligan/newTurn/sections.",
+    "fields": [
+      {
+        "name": "defaultNotes",
+        "type": "string",
+        "required": false,
+        "description": "Default text pre-filled in each player's notes panel, e.g. to track life totals by name.",
+        "example": "\"Player1: 0\\nPlayer2: 0\""
+      },
+      {
+        "name": "countersStartingValues",
+        "type": "array",
+        "required": false,
+        "description": "Starting values for the player counters shown on screen (e.g. life total), one entry per counter.",
+        "example": "[40, 0]"
+      },
+      {
+        "name": "hideFacedDownCards",
+        "type": "boolean",
+        "required": false,
+        "description": "If true, cards placed face-down are shown as hidden even to their owner (not just to the opponent).",
+        "example": "true"
+      },
+      {
+        "name": "cardRotation",
+        "type": "number",
+        "required": false,
+        "description": "Overrides the top-level cardRotation for this format only.",
+        "example": "90"
+      }
+    ]
+  },
+  {
+    "id": "gameplay-mulligan",
+    "title": "gameplay.<format>.mulligan",
+    "description": "The starting hand and the full mulligan procedure. Only startingHandSize is required — skip postMulligan entirely if you don't need a second step.",
+    "fields": [
+      {
+        "name": "startingHandSize",
+        "type": "number",
+        "required": true,
+        "description": "Number of cards drawn for the opening hand.",
+        "example": "7"
+      },
+      {
+        "name": "triggeredByButton",
+        "type": "boolean",
+        "required": false,
+        "description": "If true, the mulligan panel doesn't appear automatically — the player opens it later with a button, whenever they're ready.",
+        "example": "true"
+      },
+      {
+        "name": "mulliganCount.min / max",
+        "type": "number",
+        "required": false,
+        "description": "How many times a player may mulligan. If max is 0, the starting hand is drawn directly without ever showing the mulligan panel.",
+        "example": "{ \"max\": 1 }"
+      },
+      {
+        "name": "mulliganCycle.info",
+        "type": "string",
+        "required": false,
+        "description": "Help text shown at the top of the mulligan panel.",
+        "example": "\"Put back as many cards as you want.\""
+      },
+      {
+        "name": "mulliganCycle.steps",
+        "type": "array",
+        "required": false,
+        "description": "The action sequence played on each mulligan, in order — pick only the ones you need.",
+        "example": "[\"toBottom\", \"draw\"]",
+        "values": [
+          "toBottom",
+          "toTop",
+          "draw",
+          "shuffle",
+          "applyPenalty"
+        ]
+      },
+      {
+        "name": "mulliganCycle.selectionRange.min / max",
+        "type": "number",
+        "required": false,
+        "description": "How many cards the player must select. If max is greater than the hand size, the whole hand is mulliganed at once with no card-by-card selection.",
+        "example": "{ \"min\": 7 }"
+      },
+      {
+        "name": "mulliganCycle.keepCardsOrder",
+        "type": "boolean",
+        "required": false,
+        "description": "Should cards go back into the deck in the order the player clicked them?",
+        "example": "false"
+      },
+      {
+        "name": "postMulligan.minMulligansToTrigger",
+        "type": "number",
+        "required": false,
+        "description": "Number of mulligans after which this second step activates.",
+        "example": "2"
+      },
+      {
+        "name": "postMulligan.info",
+        "type": "string",
+        "required": false,
+        "description": "Help text shown at the top of this second step.",
+        "example": "\"Put back your remaining extra cards.\""
+      },
+      {
+        "name": "postMulligan.steps",
+        "type": "array",
+        "required": false,
+        "description": "Same step values as mulliganCycle.steps, run as this second step.",
+        "example": "[\"toBottom\"]",
+        "values": [
+          "toBottom",
+          "toTop",
+          "draw",
+          "shuffle",
+          "applyPenalty"
+        ]
+      },
+      {
+        "name": "postMulligan.selectionRange.min / max",
+        "type": "number",
+        "required": false,
+        "description": "Same as mulliganCycle.selectionRange, for this second step.",
+        "example": "{ \"min\": 0, \"max\": 7 }"
+      },
+      {
+        "name": "postMulligan.keepCardsOrder",
+        "type": "boolean",
+        "required": false,
+        "description": "Same as mulliganCycle.keepCardsOrder, for this second step.",
+        "example": "true"
+      }
+    ]
+  },
+  {
+    "id": "gameplay-new-turn",
+    "title": "gameplay.<format>.newTurn",
+    "description": "How turns are structured.",
+    "fields": [
+      {
+        "name": "drawOnStart",
+        "type": "boolean",
+        "required": true,
+        "description": "Does the active player draw automatically at the start of their turn?",
+        "example": "true"
+      },
+      {
+        "name": "drawPerTurn",
+        "type": "number",
+        "required": false,
+        "description": "Number of cards drawn at the start of turn, when drawOnStart is true.",
+        "example": "2"
+      },
+      {
+        "name": "sharedTurn",
+        "type": "boolean",
+        "required": false,
+        "description": "Do all players act at the same time (true) or one after another (false)?",
+        "example": "false"
+      },
+      {
+        "name": "turnOrder",
+        "type": "string",
+        "required": false,
+        "description": "Who plays next when a player ends their turn.",
+        "example": "\"teamsAlternating\"",
+        "values": [
+          "default",
+          "teamsAlternating",
+          "teamsSimultaneous"
+        ]
+      },
+      {
+        "name": "firstPlayerTokenName",
+        "type": "string",
+        "required": false,
+        "description": "Name of a token (from tokens[]) that marks which player currently has priority/initiative.",
+        "example": "\"Initiative\""
+      }
+    ]
+  },
+  {
+    "id": "gameplay-teams",
+    "title": "gameplay.<format>.teams",
+    "description": "Enables 2v2: the first two players in the room become one team against the other two. Adding this object automatically switches the board to the 2v2 layout.",
+    "fields": [
+      {
+        "name": "sharedPlayerCounter",
+        "type": "boolean",
+        "required": false,
+        "description": "If true, both teammates share a single counter (e.g. one team life total) instead of having one each.",
+        "example": "true"
+      },
+      {
+        "name": "placement",
+        "type": "string",
+        "required": false,
+        "description": "How teammates are seated relative to each other.",
+        "example": "\"diagonal\"",
+        "values": [
+          "sameSide",
+          "diagonal"
+        ]
+      },
+      {
+        "name": "cardsVisibleToTeam",
+        "type": "boolean",
+        "required": false,
+        "description": "If true, your cards are also visible to your teammate (not just to you).",
+        "example": "true"
+      }
+    ]
+  },
+  {
+    "id": "gameplay-tokens",
+    "title": "gameplay.<format>.tokens[] entry — player tokens",
+    "description": "Tokens held by a PLAYER, not attached to any card — e.g. \"who currently has the Monarch\". Shown once per player, generally unique on the board.",
+    "fields": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": "Token name.",
+        "example": "\"Monarch\""
+      },
+      {
+        "name": "image",
+        "type": "string",
+        "required": true,
+        "description": "Token image URL.",
+        "example": "\"https://example.com/monarch.png\""
+      },
+      {
+        "name": "isUnique",
+        "type": "boolean",
+        "required": false,
+        "description": "Can only one instance of this token exist on the board?",
+        "example": "true"
+      },
+      {
+        "name": "leavesAtEndOfTurn",
+        "type": "boolean",
+        "required": false,
+        "description": "Is the token automatically removed at end of turn?",
+        "example": "false"
+      }
+    ]
+  },
+  {
+    "id": "gameplay-draggable-tokens",
+    "title": "gameplay.<format>.draggableTokens[] entry — card markers",
+    "description": "Tokens a player drags ONTO A CARD (not held by the player directly) — e.g. a damage counter or a shield marker attached to one specific card. Unlimited quantity, one card can carry several. Each id must be unique.",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "description": "Unique identifier for this token type.",
+        "example": "\"Shield\""
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": "Display name.",
+        "example": "\"Shield\""
+      },
+      {
+        "name": "image",
+        "type": "string",
+        "required": true,
+        "description": "Token image URL.",
+        "example": "\"https://example.com/shield.png\""
+      }
+    ]
+  },
+  {
+    "id": "before-game-start",
+    "title": "gameplay.<format>.beforeGameStart.initialBoardSetup[] entry",
+    "description": "Automates dealing cards before the first turn. Use either drawFromTop OR createCardId per entry, not both. Either a single array applied to every player, or an object keyed by player index (\"0\", \"1\"...) for setups that differ per seat.",
+    "fields": [
+      {
+        "name": "drawFromTop",
+        "type": "string",
+        "required": false,
+        "description": "Draws from the top of a deck-like source. Currently only \"Deck\" is supported for the main deck; some games also reference a custom extra-deck section name here.",
+        "example": "\"Deck\""
+      },
+      {
+        "name": "createCardId",
+        "type": "string",
+        "required": false,
+        "description": "Alternative to drawFromTop: creates a specific card (by id from your cards.json) or token directly, instead of drawing one from a pile.",
+        "example": "\"cardId123\""
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "required": true,
+        "description": "Number of cards to move or create.",
+        "example": "3"
+      },
+      {
+        "name": "destination",
+        "type": "string",
+        "required": true,
+        "description": "Target section name (must exist in sectionsDict).",
+        "example": "\"Prize_1\""
+      },
+      {
+        "name": "overrideState",
+        "type": "object",
+        "required": false,
+        "description": "State to force on the resulting cards, e.g. tapped or hidden.",
+        "example": "{\n  \"isHidden\": \"yes\",\n  \"isTapped\": true\n}"
+      },
+      {
+        "name": "waitForPlayerTurn",
+        "type": "boolean",
+        "required": false,
+        "description": "Delays this setup action until it's actually that player's turn, instead of running it immediately at game start.",
+        "example": "true"
+      }
+    ]
+  },
+  {
+    "id": "before-game-start-settings",
+    "title": "gameplay.<format>.beforeGameStart — advanced options",
+    "description": "Sit alongside initialBoardSetup, directly under beforeGameStart.",
+    "fields": [
+      {
+        "name": "boardCategoriesInSideboard",
+        "type": "array",
+        "required": false,
+        "description": "Deck categories that start in the sideboard rather than the main deck, before any board setup runs.",
+        "example": "[\"Leaders\", \"Bases\"]"
+      },
+      {
+        "name": "boardCardSelection",
+        "type": "array",
+        "required": false,
+        "description": "Prompts the player to pick cards from a category before the match starts — see \"boardCardSelection[] entry\" below.",
+        "example": "[\n  {\n    \"category\": \"LEADERS_DUO\",\n    \"min\": 2,\n    \"max\": 2\n  }\n]"
+      },
+      {
+        "name": "chooseAnotherStartingPlayer",
+        "type": "boolean",
+        "required": false,
+        "description": "If true, lets players choose who goes first instead of it being random.",
+        "example": "true"
+      }
+    ]
+  },
+  {
+    "id": "board-card-selection-item",
+    "title": "boardCardSelection[] entry",
+    "description": "One category the player must pick from before the match starts.",
+    "fields": [
+      {
+        "name": "category",
+        "type": "string",
+        "required": true,
+        "description": "Deck category to pick from.",
+        "example": "\"LEADERS_DUO\""
+      },
+      {
+        "name": "min / max",
+        "type": "number",
+        "required": true,
+        "description": "How many cards the player must select from this category.",
+        "example": "{\n  \"min\": 2,\n  \"max\": 2\n}"
+      },
+      {
+        "name": "unselectedDestination",
+        "type": "string",
+        "required": false,
+        "description": "Where the cards NOT picked go — e.g. a hidden exile zone.",
+        "example": "\"ExileHidden\""
+      }
+    ]
+  },
+  {
+    "id": "auto-play",
+    "title": "sections.autoPlayFromHand & sections.autoPlayFromStack",
+    "description": "Dictionaries mapping a card type to the section it should land in when the player plays it — from hand, or from the resolving stack. Not arrays: one entry per card type, since each type has exactly one default destination.",
+    "fields": [
+      {
+        "name": "autoPlayFromHand",
+        "type": "object",
+        "required": false,
+        "description": "Where a card goes when played directly from hand, keyed by card type. Use \"GROUP\" as a destination to auto-attach it to another card instead of a section.",
+        "example": "{\n  \"Creature\": \"Board\",\n  \"Item\": \"GROUP\"\n}"
+      },
+      {
+        "name": "autoPlayFromStack",
+        "type": "object",
+        "required": false,
+        "description": "Where a card goes once it finishes resolving from the stack, keyed by card type — typically \"Discard\" for spells, or a permanent's board section.",
+        "example": "{ \"Spell\": \"Discard\" }"
+      }
+    ]
+  },
+  {
+    "id": "layout-node",
+    "title": "sections.layout node",
+    "description": "One node of the recursive layout tree — either a container (row/column) or a leaf pointing at a real section.",
+    "fields": [
+      {
+        "name": "direction",
+        "type": "string",
+        "required": false,
+        "description": "How this container's children are placed. Absent on a leaf.",
+        "example": "\"row\"",
+        "values": [
+          "row",
+          "column"
+        ]
+      },
+      {
+        "name": "content",
+        "type": "array",
+        "required": false,
+        "description": "Children of this container. Each item is either another container or a leaf { \"section\": \"...\" }.",
+        "example": "[{ \"section\": \"Hand\" }]"
+      },
+      {
+        "name": "section",
+        "type": "string",
+        "required": false,
+        "description": "Leaf only: the real section name, must exist as a key in sectionsDict.",
+        "example": "\"Hand\""
+      },
+      {
+        "name": "style",
+        "type": "object",
+        "required": false,
+        "description": "Raw CSS styles applied to this node.",
+        "example": "{ \"width\": \"20%\" }"
+      },
+      {
+        "name": "optional",
+        "type": "object",
+        "required": false,
+        "description": "Makes this node an opt-in toggle: players can turn it on or off before the match starts. key is the label shown for that toggle.",
+        "example": "{ \"key\": \"Sideboard zone\" }"
+      },
+      {
+        "name": "isSymetricalForOpponents",
+        "type": "boolean",
+        "required": false,
+        "description": "Mirrors this node's position for the opponent's side of the board.",
+        "example": "true"
+      },
+      {
+        "name": "reverseForOppositeSide",
+        "type": "boolean",
+        "required": false,
+        "description": "Used only inside sections.sharedZone.layout (2v2), in place of isSymetricalForOpponents: reverses this node vertically for players 3 & 4.",
+        "example": "true"
+      }
+    ]
+  },
+  {
+    "id": "shared-zone",
+    "title": "sections.sharedZone",
+    "description": "An optional zone shown once in the middle of the board, shared by all players (e.g. a battlefield row) instead of being duplicated per player like the rest of layout. Any section placed here lets every player put cards in it — players can still only interact with their own cards. Sections used here still need an entry in the same sectionsDict as regular sections.",
+    "fields": [
+      {
+        "name": "height",
+        "type": "number",
+        "required": true,
+        "description": "Height of the shared zone, in vh.",
+        "example": "14"
+      },
+      {
+        "name": "layout",
+        "type": "object",
+        "required": true,
+        "description": "A layout tree, same node shape as sections.layout. For 2v2 boards, use reverseForOppositeSide on a node instead of isSymetricalForOpponents.",
+        "example": "{\n  \"direction\": \"column\",\n  \"content\": [ ... ]\n}"
+      }
+    ]
+  },
+  {
+    "id": "section-dict-item",
+    "title": "sections.sectionsDict{} entry",
+    "description": "The behaviour of one named section referenced by the layout tree.",
+    "fields": [
+      {
+        "name": "isHidden",
+        "type": "string",
+        "required": true,
+        "description": "Who can see the cards in this section.",
+        "example": "\"no\"",
+        "values": [
+          "no",
+          "yes",
+          "opponent-only"
+        ]
+      },
+      {
+        "name": "height",
+        "type": "string",
+        "required": true,
+        "description": "Size of the section — one of the presets below, or a plain number to set an exact height in vh.",
+        "example": "\"MEDIUM\"",
+        "values": [
+          "SMALL",
+          "MEDIUM",
+          "DEFAULT"
+        ]
+      },
+      {
+        "name": "alignment",
+        "type": "string",
+        "required": true,
+        "description": "How cards align within the section.",
+        "example": "\"CENTER\"",
+        "values": [
+          "START",
+          "CENTER",
+          "END",
+          "NONE",
+          "DECK"
+        ]
+      },
+      {
+        "name": "opponentAlignment",
+        "type": "string",
+        "required": false,
+        "description": "Overrides alignment specifically for how this section appears on the opponent's side.",
+        "example": "\"END\""
+      },
+      {
+        "name": "heightReference",
+        "type": "string",
+        "required": false,
+        "description": "Set to \"horizontal\" so this section's height is measured against a horizontal (rotated) card instead of an upright one — useful for a row meant only for tapped/rotated cards.",
+        "example": "\"horizontal\"",
+        "values": [
+          "horizontal"
+        ]
+      },
+      {
+        "name": "isHorizontalAllowed",
+        "type": "boolean",
+        "required": false,
+        "description": "Can a card be rotated horizontally in this section (e.g. to show it's tapped)?",
+        "example": "true"
+      },
+      {
+        "name": "displayedTitle",
+        "type": "string",
+        "required": false,
+        "description": "Label shown above the section, if different from the technical name.",
+        "example": "\"Extra Deck\""
+      },
+      {
+        "name": "noQuickActions",
+        "type": "boolean",
+        "required": false,
+        "description": "Disables the right-click quick action menu on this section.",
+        "example": "true"
+      },
+      {
+        "name": "noAutoPayTo",
+        "type": "boolean",
+        "required": false,
+        "description": "Excludes this section from being auto-selected when the engine auto-pays a card's cost.",
+        "example": "true"
+      },
+      {
+        "name": "enterTapped",
+        "type": "boolean",
+        "required": false,
+        "description": "Cards entering this section start tapped/rotated.",
+        "example": "true"
+      },
+      {
+        "name": "isGroupForbidden",
+        "type": "boolean",
+        "required": false,
+        "description": "Disallows grouping multiple cards together into a single stack in this section.",
+        "example": "true"
+      },
+      {
+        "name": "keepTappedNewTurn",
+        "type": "boolean",
+        "required": false,
+        "description": "Cards stay tapped across turn changes instead of auto-untapping.",
+        "example": "true"
+      },
+      {
+        "name": "showHiddenCardInHistory",
+        "type": "boolean",
+        "required": false,
+        "description": "Once a hidden card is revealed, shows its identity in the game history/log.",
+        "example": "true"
+      },
+      {
+        "name": "logWhenPlayed",
+        "type": "boolean",
+        "required": false,
+        "description": "Posts a line in the chat log whenever a card enters this section.",
+        "example": "true"
+      },
+      {
+        "name": "isDefaultSection",
+        "type": "boolean",
+        "required": false,
+        "description": "Used only when overriding one of the engine's built-in sections (its default display, e.g. the stack) rather than defining a new custom one.",
+        "example": "true"
+      },
+      {
+        "name": "cardActionShortcut",
+        "type": "object",
+        "required": false,
+        "description": "A one-click shortcut icon shown on cards in this section, e.g. to move them straight to another section.",
+        "example": "{\n  \"action\": \"MOVE\",\n  \"actionData\": {\n    \"destination\": \"Discard\"\n  }\n}"
+      },
+      {
+        "name": "drawDestinations",
+        "type": "object",
+        "required": false,
+        "description": "For a deck-like section (e.g. an extra deck): where a card goes when drawn from it, either by click or at new turn, keyed by card type. Use \"_default\" for any type not explicitly listed.",
+        "example": "{\n  \"_default\": \"Stack\",\n  \"Creature\": \"Board\"\n}"
+      },
+      {
+        "name": "cardBackColor",
+        "type": "string",
+        "required": false,
+        "description": "Overrides the game-wide cards.cardBackColor for this section specifically — useful for an extra deck whose cards use a different-colored back.",
+        "example": "\"#c8bdb3\""
+      }
+    ]
+  },
+  {
+    "id": "custom-section",
+    "title": "sectionsDict{} entry with type: \"custom\"",
+    "description": "Not a separate structure — this is a normal sectionsDict entry, just with type: \"custom\" instead of the usual isHidden/height/alignment fields, which renders a small UI (e.g. a counter panel) instead of cards.",
+    "fields": [
+      {
+        "name": "type",
+        "type": "string",
+        "required": true,
+        "description": "Must be \"custom\" to enable this mode.",
+        "example": "\"custom\"",
+        "values": [
+          "custom"
+        ]
+      },
+      {
+        "name": "defaultValue",
+        "type": "object",
+        "required": false,
+        "description": "Initial state stored for this section, later accessible via game.data.<SectionName>.",
+        "example": "{\n  \"white\": 0,\n  \"blue\": 0\n}"
+      },
+      {
+        "name": "blueprint",
+        "type": "object",
+        "required": true,
+        "description": "The UI element tree (type, props, children) that renders this section. onChange expressions have access to value (the new value), delta (the change amount), and a chatLog(message) helper to post to the game log.",
+        "example": "{ \"type\": \"div\", \"children\": [...] }"
+      },
+      {
+        "name": "isShared",
+        "type": "boolean",
+        "required": false,
+        "description": "If true, this custom section's state is shared/visible across all players rather than being per-player.",
+        "example": "true"
+      },
+      {
+        "name": "events",
+        "type": "object",
+        "required": false,
+        "description": "Script expressions run on specific triggers.",
+        "example": "{ \"onNewTurn\": \"game.data.Boost.value = 0\" }",
+        "values": [
+          "onStart",
+          "onNewTurn",
+          "onOpponentUpdate"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "resources",
+    "title": "defaultRessources & cards",
+    "description": "Where the game's content lives.",
+    "fields": [
+      {
+        "name": "defaultRessources.backgrounds",
+        "type": "array",
+        "required": false,
+        "description": "Background images offered to the player by default.",
+        "example": "[\"https://example.com/bg1.jpg\"]"
+      },
+      {
+        "name": "defaultRessources.decksUrl",
+        "type": "string",
+        "required": false,
+        "description": "URL of decks.json, the array of prebuilt starter decks — see the Card & deck files panel.",
+        "example": "\"https://example.com/decks.json\""
+      },
+      {
+        "name": "cards.dataUrl",
+        "type": "string",
+        "required": true,
+        "description": "URL of the JSON file containing all cards for this game.",
+        "example": "\"https://example.com/cards.json\""
+      },
+      {
+        "name": "cards.cardBack",
+        "type": "string",
+        "required": true,
+        "description": "Image shown for a face-down card.",
+        "example": "\"https://example.com/back.jpg\""
+      },
+      {
+        "name": "cards.cardBackColor",
+        "type": "string",
+        "required": false,
+        "description": "Fallback color shown around/behind the card back image, and used for the card-pile height effect.",
+        "example": "\"#c8bdb3\""
+      },
+      {
+        "name": "cards.extraCardBacks",
+        "type": "object",
+        "required": false,
+        "description": "Alternate card-back images per card type, e.g. a distinct back for \"Legend\" cards.",
+        "example": "{ \"Legend\": \"https://example.com/legend-back.png\" }"
+      },
+      {
+        "name": "cards.version",
+        "type": "number",
+        "required": false,
+        "description": "Only worth setting for a very large card file (~20MB+): incrementing it lets returning players skip re-downloading cards.json when nothing changed. Not needed for a typical-sized game.",
+        "example": "28"
+      }
+    ]
+  }
+]
