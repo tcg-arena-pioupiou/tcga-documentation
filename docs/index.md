@@ -22,7 +22,7 @@ hero:
 
 ## What this file does
 
-A `gamefile.json` describes a game end to end: its name, how a legal deck is built, what happens on each turn, which board sections exist (hand, graveyard, token zone...), and how they're laid out visually. The engine reads this file and renders the matching game. You never touch the engine's code.
+A `gamefile.json` describes a game end to end: its name, how a legal deck is built, what happens on each turn, which board sections exist (units, ressorces, token zone...), and how they're laid out visually. The engine reads this file and renders the matching game. You never touch the engine's code.
 
 > **Examples.** You can find full game files from complete games on Discord.
 
@@ -52,6 +52,8 @@ This is the smallest valid file: a single section, nothing optional.
   "gameplay": {
     "Standard": {
       "mulligan": { "startingHandSize": 5 },
+      "newTurn": {},
+      "countersStartingValues": [],
       "sections": {
         "layout": {
           "direction": "column",
