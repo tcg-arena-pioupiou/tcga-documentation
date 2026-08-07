@@ -87,7 +87,7 @@
   display: none !important;
 }
 
-/* ===== Panel banners — one clearly-colored identity per major page ===== */
+/* ===== Panel banners: one clearly-colored identity per major page ===== */
 .panel-banner{
   display: flex; align-items: center; gap: 10px;
   padding: 10px 16px; margin: 4px 0 32px;
@@ -105,6 +105,8 @@
 .panel-sections .dot{ background: var(--pip-string); }
 .panel-content{ border-left-color: var(--pip-array); }
 .panel-content .dot{ background: var(--pip-array); }
+.panel-translations{ border-left-color: var(--pip-object); }
+.panel-translations .dot{ background: var(--pip-object); }
 
 /* Wrapper for hand-written SVG diagrams: local horizontal scroll instead of
    ever letting a diagram push the whole page wider. */
@@ -133,7 +135,7 @@
 .pip-legend .pip-array{background:var(--pip-array)}
 .pip-legend .pip-object{background:var(--pip-object); color:#fff}
 
-/* This site is dark-only (it's built around the TCG Arena dark palette) —
+/* This site is dark-only (it's built around the TCG Arena dark palette).
    hide VitePress's light/dark switch everywhere it can appear. */
 .VPSwitchAppearance,
 .VPNavBarAppearance,

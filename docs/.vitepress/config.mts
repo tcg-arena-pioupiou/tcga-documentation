@@ -3,21 +3,28 @@ import { defineConfig } from 'vitepress'
 export default defineConfig({
   title: 'gamefile.json',
   description: 'Docs for TCG Arena game creators',
-  appearance: 'dark', // default appearance; the light/dark switch itself is hidden in custom.css — this site is dark-only
+  appearance: 'dark', // default appearance; the light/dark switch itself is hidden in custom.css, this site is dark-only
   cleanUrls: true,
 
-  // Custom domain (documentation.tcg-arena.fr) serves the site at the root —
-  // if you ever move back to the default *.github.io/<repo>/ URL, set this
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]
+  ],
+
+  // Custom domain (documentation.tcg-arena.fr) serves the site at the root.
+  // If you ever move back to the default *.github.io/<repo>/ URL, set this
   // to '/<repo>/' instead.
   base: '/',
 
   themeConfig: {
+    logo: '/favicon.svg',
+
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Deck building', link: '/deck-building' },
       { text: 'Gameplay', link: '/gameplay' },
       { text: 'Sections & layout', link: '/sections' },
-      { text: 'Card & deck files', link: '/content-files' }
+      { text: 'Card & deck files', link: '/content-files' },
+      { text: 'Translations', link: '/translations' }
     ],
 
     sidebar: [
@@ -33,9 +40,9 @@ export default defineConfig({
       {
         text: '📘 Deck building',
         items: [
-          { text: 'deckBuilding', link: '/deck-building#deckbuilding-object' },
-          { text: 'formats[] entry', link: '/deck-building#format-item' },
-          { text: 'deckRulesets{} entry', link: '/deck-building#deck-ruleset-item' }
+          { text: 'Deck building', link: '/deck-building#deckbuilding-object' },
+          { text: 'Formats', link: '/deck-building#format-item' },
+          { text: 'Deck rulesets', link: '/deck-building#deck-ruleset-item' }
         ]
       },
       {
@@ -70,6 +77,13 @@ export default defineConfig({
           { text: 'Card file generation script', link: '/content-files#card-file-generation-script' },
           { text: 'Prebuilt decks (decksUrl)', link: '/content-files#prebuilt-decks-decksurl' }
         ]
+      },
+      {
+        text: '🌐 Translations',
+        items: [
+          { text: 'Translating a card field', link: '/translations#card-field' },
+          { text: 'The translation file', link: '/translations#translation-file' }
+        ]
       }
     ],
 
@@ -81,7 +95,7 @@ export default defineConfig({
       provider: 'local'
     },
 
-    // No right-hand outline column — the sidebar already links straight into
+    // No right-hand outline column. The sidebar already links straight into
     // every section, and dropping it gives the content column its full width.
     outline: false
   }

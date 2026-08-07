@@ -12,46 +12,55 @@ Everything under `deckBuilding`: which formats are offered when a player builds 
   <span><i class="pip pip-object">{}</i> object</span>
 </span>
 
-## deckBuilding {#deckbuilding-object}
+## Deck building {#deckbuilding-object}
 
 <FieldGroup id="deck-building" />
 
 ```json
 "deckBuilding": {
-  "mainFilters": ["aspects", "type", "cost"],
+  "mainFilters": ["type", "cost", "color"],
   "formats": [
-    { "title": "Premier", "gameplay": "Classic" },
-    { "title": "Twin Suns", "gameplay": "Classic" }
+    { "title": "Constructed", "gameplay": "Standard" },
+    { "title": "Limited", "gameplay": "Standard" }
   ]
 }
 ```
 
 ::: tip A format doesn't need a ruleset
-`deckRuleset` and `deckRulesets` are both optional. Star Wars Unlimited's file, for example, defines two formats that share the same `gameplay` block and skip deck-building restrictions entirely.
+`deckRuleset` and `deckRulesets` are both optional. Some games define two formats that share the same `gameplay` block and skip deck-building restrictions entirely.
 :::
 
-## formats[] entry {#format-item}
+## Formats {#format-item}
 
 Each element of `deckBuilding.formats` is a mode offered to the player, independent from the others.
 
 <FieldGroup id="format-item" />
 
+```json
+{
+  "title": "Constructed",
+  "legalityCode": "STD",
+  "gameplay": "Standard",
+  "deckRuleset": "Standard"
+}
+```
+
 ::: tip Reusing a gameplay block across formats
-In the Magic: The Gathering example, Modern, Vintage, Standard, Legacy and Pioneer all point at the same `"gameplay": "Classic"` and `"deckRuleset": "Classic"` — only `title` and `legalityCode` differ. You don't need a new `gameplay` block for every format if the match rules are identical.
+Several formats can share one `gameplay` block. If "Constructed", "Historic" and "Legacy" only differ in which cards are legal, give them the same `"gameplay": "Standard"` and `"deckRuleset": "Standard"`, and vary only `title` and `legalityCode`. No need for a new `gameplay` block per format when the match rules are identical.
 :::
 
-## deckRulesets{} entry {#deck-ruleset-item}
+## Deck rulesets {#deck-ruleset-item}
 
-Not an array — an object keyed by ruleset name, referenced by `formats[].deckRuleset`.
+Not an array. An object keyed by ruleset name, referenced by `formats[].deckRuleset`.
 
 <FieldGroup id="deck-ruleset-item" />
 
 ```json
 "deckRulesets": {
-  "Coconut": {
-    "general": { "min": 61, "max": 61, "maxPerCard": 4 },
+  "Limited": {
+    "general": { "min": 40, "maxPerCard": 4 },
     "categories": [
-      { "category": "Coconut", "min": 1, "max": 1 }
+      { "category": "Sideboard", "min": 0, "max": 15 }
     ]
   }
 }

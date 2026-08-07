@@ -96,7 +96,7 @@ const typeMeta = {
   vertical-align: top;
   color: var(--vp-c-text-2);
 }
-.fields-table tr:last-child td{ border-bottom: none; }
+.fields-table tr:last-child td{ padding-bottom: 12px; }
 .fields-table code{ white-space: nowrap; }
 .field-desc{ min-width: 220px; }
 .fields-table code.field-example{ color: var(--vp-c-text-3); white-space: pre; display: block; line-height: 1.5; }

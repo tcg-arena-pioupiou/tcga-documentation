@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: gamefile.json
-  text: Configure a card game with JSON — no engine code
+  text: Configure a card game with JSON. No engine code required.
   tagline: A guide for TCG Arena game creators.
   actions:
     - theme: brand
@@ -22,9 +22,9 @@ hero:
 
 ## What this file does
 
-A `gamefile.json` describes a game end to end: its name, how a legal deck is built, what happens on each turn, which board sections exist (hand, graveyard, token zone...), and how they're laid out visually. The engine reads this file and renders the matching game — you never touch the engine's code.
+A `gamefile.json` describes a game end to end: its name, how a legal deck is built, what happens on each turn, which board sections exist (hand, graveyard, token zone...), and how they're laid out visually. The engine reads this file and renders the matching game. You never touch the engine's code.
 
-> **Reference example** — every snippet in this guide comes from a real Magic: The Gathering configuration. Ask a maintainer for a full example file to keep next to this guide.
+> **Examples.** You can find full game files from complete games on Discord.
 
 ## Top-level structure
 
@@ -38,7 +38,7 @@ A `gamefile.json` describes a game end to end: its name, how a legal deck is bui
 
 ## Quick start
 
-The smallest valid file — a single section, nothing optional:
+This is the smallest valid file: a single section, nothing optional.
 
 ```json
 {
@@ -52,7 +52,6 @@ The smallest valid file — a single section, nothing optional:
   "gameplay": {
     "Standard": {
       "mulligan": { "startingHandSize": 5 },
-      "newTurn": { "drawOnStart": true },
       "sections": {
         "layout": {
           "direction": "column",
@@ -77,19 +76,20 @@ The smallest valid file — a single section, nothing optional:
 
 ## Resources & cards {#resources}
 
-Where the game's content lives — background images, prebuilt decks, and the card data itself.
+Where the game's content lives: background images, prebuilt decks, and the card data itself.
 
 <FieldGroup id="resources" />
 
 ## Where to go next
 
-Four panels cover the rest of the format, each focused on one part of the file:
+Five panels cover the rest of the format, each focused on one part of the file:
 
 <div class="card-grid">
   <a class="mini-card" href="/deck-building"><span class="dot dot-gold"></span><strong>Deck building</strong><br>Formats and deck-construction rules.</a>
   <a class="mini-card" href="/gameplay"><span class="dot dot-main"></span><strong>Gameplay</strong><br>Mulligan, turns, tokens, board setup.</a>
-  <a class="mini-card" href="/sections"><span class="dot dot-blue"></span><strong>Sections & layout</strong><br>How the board itself is built — the densest chapter.</a>
+  <a class="mini-card" href="/sections"><span class="dot dot-blue"></span><strong>Sections & layout</strong><br>How the board itself is built. The densest chapter.</a>
   <a class="mini-card" href="/content-files"><span class="dot dot-green"></span><strong>Card & deck files</strong><br>Generate cards.json and build prebuilt decks.</a>
+  <a class="mini-card" href="/translations"><span class="dot dot-violet"></span><strong>Translations</strong><br>Optional: multiple languages for cards and UI text.</a>
 </div>
 
 <style>
@@ -106,4 +106,5 @@ Four panels cover the rest of the format, each focused on one part of the file:
 .dot-main{ background:var(--tcg-main); }
 .dot-blue{ background:var(--pip-string); }
 .dot-green{ background:var(--pip-array); }
+.dot-violet{ background:var(--pip-object); }
 </style>
