@@ -19,7 +19,7 @@ Fully optional. Skip this panel entirely if your game only needs one language.
   <span><i class="pip pip-object">{}</i> object</span>
 </span>
 
-There are two ways to translate text, and they solve different problems. Translate a card field directly when only that one card needs it. Use a shared translation file when the same text repeats across many cards, or when it's UI text rather than card content (section names, format titles, help text).
+There are two ways to translate text. For UI elements, you need a translation file (section names, format titles, help text). For cards, you can translate a card field directly when only that one card needs it or use the translation file when the same text repeats across many cards.
 
 ## Translating a card field directly {#card-field}
 
@@ -37,7 +37,7 @@ Replace a plain value in `cards.json` with an object of per-language strings.
 `en` is always the default. If a player's language is French and the `fr` key is missing, the card falls back to `en` automatically.
 
 ::: warning The type field is the one exception
-`type` can't be translated this way. It has to stay a plain string, since the engine uses it internally for filters and auto-play destinations. To translate how a card type is displayed to players, use the translation file below instead.
+`type` can't be translated this way. It has to stay a plain string, since the engine uses it internally. To translate how a card type is displayed to players, use the translation file below instead.
 :::
 
 ## The translation file {#translation-file}
@@ -72,9 +72,7 @@ Point the top-level `translationsUrl` field at a separate JSON file. This file t
 
 ### How matching works
 
-Inside each language object, keys fall into two categories.
-
-**Plain keys match a literal value shown elsewhere in the game.** In the example above, wherever the engine displays the exact string `"Creature"` (a card's `type`, a section's name, a format's title), it looks it up in the current language's object and swaps in the translation if one exists. The sub-groups (`"Card types"` above) are purely for your own organization while editing the file. Matching scans every key in the language object regardless of which group it sits under, so you can nest things however keeps the file readable to you.
+**Plain keys match a literal value shown elsewhere in the app.** In the example above, wherever the engine displays the exact string `"Creature"` (a card's `type`, a section's name, a format's title), it looks it up in the current language's object and swaps in the translation if one exists. The sub-groups (`"Card types"` above) are purely for your own organization while editing the file. Matching scans every key in the language object regardless of which group it sits under, so you can nest things however keeps the file readable to you.
 
 ::: tip Supported languages
 Allowed codes are `en`, `fr`, `de`, `zh`, and `es`. `en` is always translated too (it's where your default text actually lives) but never goes in `additionalLanguages`, since it's already available by default.
