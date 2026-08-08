@@ -343,7 +343,7 @@
   {
     "id": "gameplay-teams",
     "title": "gameplay.<format>.teams",
-    "description": "Enables 2v2: the first two players in the room become one team against the other two. Adding this object automatically switches the board to the 2v2 layout.",
+    "description": "Note: teams turn order options are defined in newTurn.turnOrder.",
     "fields": [
       {
         "name": "sharedPlayerCounter",

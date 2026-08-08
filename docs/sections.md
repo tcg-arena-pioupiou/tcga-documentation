@@ -1,3 +1,12 @@
+---
+prev:
+  text: 'Gameplay'
+  link: '/gameplay'
+next:
+  text: 'Card & deck files'
+  link: '/content-files'
+---
+
 # Sections & layout
 
 <div class="panel-banner panel-sections"><span class="dot"></span> Sections & layout panel</div>
@@ -202,7 +211,3 @@ Naming a section **`Mana`** makes the engine display a simple card-count indicat
 | `sharedZone` | Same tree shape as `layout`, but rendered once and shared by all players. |
 | `sectionsDict` | Behaviour of each named section: size, visibility, alignment. |
 | `blueprint` | Custom sections only, a small UI described as a tree of elements. |
-
-::: tip Not sure if something should be an array?
-Ask: "can this spot in the game legitimately hold more than one thing side by side?" If yes, array `[ ]`. If it's a fixed set of settings for one single thing, object `{ }`.
-:::

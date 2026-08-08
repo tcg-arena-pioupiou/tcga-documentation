@@ -1,3 +1,12 @@
+---
+prev:
+  text: 'Sections & layout'
+  link: '/sections'
+next:
+  text: 'Translations'
+  link: '/translations'
+---
+
 # Card & deck files
 
 <div class="panel-banner panel-content"><span class="dot"></span> Card & deck files panel</div>

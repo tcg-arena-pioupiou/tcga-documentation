@@ -1,3 +1,12 @@
+---
+prev:
+  text: 'Deck building'
+  link: '/deck-building'
+next:
+  text: 'Sections & layout'
+  link: '/sections'
+---
+
 # Gameplay
 
 <div class="panel-banner panel-gameplay"><span class="dot"></span> Gameplay panel</div>

@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: gamefile.json
-  text: Configure a card game with JSON. No engine code required.
+  text: Define your game with JSON, from cards and decks to gameplay.
   tagline: A guide for TCG Arena game creators.
   actions:
     - theme: brand

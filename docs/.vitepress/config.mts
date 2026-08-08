@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
-  title: 'gamefile.json',
+  title: 'TCGA Game Files',
   description: 'Docs for TCG Arena game creators',
   appearance: 'dark', // default appearance; the light/dark switch itself is hidden in custom.css, this site is dark-only
   cleanUrls: true,

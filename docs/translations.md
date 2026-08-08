@@ -1,3 +1,10 @@
+---
+prev:
+  text: 'Card & deck files'
+  link: '/content-files'
+next: false
+---
+
 # Translations
 
 <div class="panel-banner panel-translations"><span class="dot"></span> Translations panel</div>

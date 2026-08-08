@@ -89,3 +89,11 @@ A few fields that show up in older `gamefile.json` files are deprecated and were
 - Hand-written `Hand` / `Stack` / `Discard` entries in `sectionsDict` — these are the engine's built-in sections; only add an entry for one of them if you're intentionally overriding its default display (see `isDefaultSection`), not as a matter of course.
 
 If a real file you're referencing still has these, it's safe to ignore them when writing a new one.
+
+## Wants to make your own tools?
+
+Here is the official TCG Arena color palette:
+  --tcg-main: #e94560;
+  --tcg-app-bg: #1a1a22;
+  --tcg-body-bg: #18293d;
+  --tcg-body-bg-2: #191e2b;
