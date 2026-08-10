@@ -13,7 +13,7 @@ next:
 
 `cards.json` (pointed to by `cards.dataUrl`) is **not written by hand** (recommended). You generate it from whatever source already holds your card data (a spreadsheet export, a CMS, an API...). `decks.json` (pointed to by `defaultRessources.decksUrl`) is the opposite. You build each deck yourself in the app's deck builder, the same way a player would.
 
-## Card file generation script {#card-file-generation-script}
+## Card file {#card-file}
 
 `cards.json` is a **dictionary keyed by card id**, not an array. Each entry needs at least the shape below. `face.front` holds what's shown on the card, and the flat `name`/`type`/`cost` fields are used by search and deck-building filters.
 
@@ -36,13 +36,68 @@ next:
 }
 ```
 
-Both scripts below do the same thing: loop over your raw card data and write `cards.json`. They only differ in *where the raw data comes from*. The only part you need to edit is `mapCard()`: fill in whatever fields your own source actually has.
+<FieldGroup id="card-file" />
 
-::: tip Optional: let a card create tokens on right-click
-Add a `tokens` array of card ids to any card entry (referencing other entries in the same `cards.json`) to let players right-click that card and create one of those as a token, the same way some games let certain cards summon their own token creatures. The referenced card doesn't need to be a token itself. Whatever gets created through this field is simply treated as one.
+### Dual faced cards {#card-file-dual-faced-cards}
+
+If the card has a playable back, you can add a back face as shown below. 
+
+```json
+{
+  "cardId": {
+    "id": "cardId",
+    "face": {
+      "front": {
+        "name": { "name": "cardName" },
+        "type": "cardType",
+        "cost": 3,
+        "image": "https://example.com/cards/cardId.webp"
+      },
+      "back": {
+        "name": { "name": "backCardName" },
+        "type": "backCardType",
+        "cost": 7,
+        "image": "https://example.com/cards/backCardId.webp"
+      }
+    },
+    "name": "cardName",
+    "type": "cardType",
+    "cost": 3
+  }
+}
+```
+
+::: tip `face.back` is not for regular card back
+The regular card back image is defined in the `gamefile.json`. `face.back` is optional and only for cards that can be flipped to play the back face instead of the front face.
 :::
 
-### From a URL
+### Card legality {#card-file-legality}
+
+If you have defined in your deckbuilding format a `legalityCode`, add a `_legal` map to your cards with a key for each `legalityCode` you have defined. The code value can be `true` if he card is legal, `false` if the card is not legal, or a `number` to override the deckbuilding limit for this card.
+
+```json
+{
+  "cardId": {
+    "id": "cardId",
+    "face": {},
+    "_legal": {
+      "CODE1": true,
+      "CODE2": false,
+      "CODE3": 9999
+    }
+  }
+}
+```
+
+### Token creation shortcut {#card-file-tokens-shortcut}
+
+Add a `tokens` array of card ids to any card entry (referencing other entries in the same `cards.json`) to let players right-click that card and create one of those as a token, the same way some games let certain cards summon their own token creatures. The referenced card can be any card and doesn't need to be a token itself. Whatever gets created through this field is simply treated as one.
+
+## Card file generation scripts {#card-file-script}
+
+Both scripts below do the same thing: loop over your raw card data and write `cards.json`. They only differ in *where the raw data comes from*. The only part you need to edit is `mapCard()`: fill in whatever fields your own source actually has.
+
+### Generation script from a URL
 
 ```js
 // generate-cards-from-url.js
@@ -86,7 +141,7 @@ async function main() {
 main()
 ```
 
-### From a local JSON file
+### Generation script from a local JSON file
 
 ```js
 // generate-cards-from-local-file.js
@@ -131,7 +186,7 @@ main()
 
 Run either with `node generate-cards-from-url.js`, then point `cards.dataUrl` at wherever you host the resulting `cards.json`.
 
-## Prebuilt decks (decksUrl) {#prebuilt-decks-decksurl}
+## Prebuilt decks {#prebuilt-decks}
 
 `defaultRessources.decksUrl` is optional. It points to `decks.json`, an **array** of starter decks players can pick up and play immediately, with no deck-building required.
 

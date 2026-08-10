@@ -73,8 +73,12 @@ export default defineConfig({
       {
         text: '🗂️ Card & deck files',
         items: [
-          { text: 'Card file generation script', link: '/content-files#card-file-generation-script' },
-          { text: 'Prebuilt decks (decksUrl)', link: '/content-files#prebuilt-decks-decksurl' }
+          { text: 'Card file', link: '/content-files#card-file' },
+          { text: 'Dual faced cards', link: '/content-files#card-file-dual-faced-cards' },
+          { text: 'Legality', link: '/content-files#card-file-legality' },
+          { text: 'Tokens shortcut', link: '/content-files#card-file-tokens-shortcut' },
+          { text: 'Card file generation script', link: '/content-files#card-file-script' },
+          { text: 'Prebuilt decks', link: '/content-files#prebuilt-decks' }
         ]
       },
       {
