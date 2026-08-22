@@ -2,7 +2,9 @@
 prev:
   text: 'Card & deck files'
   link: '/content-files'
-next: false
+next:
+  text: 'Scripting'
+  link: '/scripting'
 ---
 
 # Translations

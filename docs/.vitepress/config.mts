@@ -24,7 +24,8 @@ export default defineConfig({
       { text: 'Gameplay', link: '/gameplay' },
       { text: 'Sections & layout', link: '/sections' },
       { text: 'Card & deck files', link: '/content-files' },
-      { text: 'Translations', link: '/translations' }
+      { text: 'Translations', link: '/translations' },
+      { text: 'Scripting', link: '/scripting' }
     ],
 
     sidebar: [
@@ -86,6 +87,18 @@ export default defineConfig({
         items: [
           { text: 'Translating a card field', link: '/translations#card-field' },
           { text: 'The translation file', link: '/translations#translation-file' }
+        ]
+      },
+      {
+        text: '🛠️ Scripting',
+        items: [
+          { text: 'Custom type sections', link: '/scripting#custom-type-sections' },
+          { text: 'The blueprint tree', link: '/scripting#the-blueprint-tree' },
+          { text: 'Events', link: '/scripting#events' },
+          { text: 'Javascript files', link: '/scripting#javascript-files' },
+          { text: 'Accessing cards', link: '/scripting#accessing-cards' },
+          { text: 'Accessing game data', link: '/scripting#accessing-game-data' },
+          { text: 'Built-in functions', link: '/scripting#using-built-in-functions-to-interact-with-the-board' }
         ]
       }
     ],

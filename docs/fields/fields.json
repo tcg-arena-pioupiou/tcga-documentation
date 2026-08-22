@@ -1042,5 +1042,197 @@
         "example": "{\"CORE\": true}"
       }
     ]
+  },
+  {
+    "id": "scripting-cards-data",
+    "title": "cards",
+    "description": "One entry per section currently holding cards in yours or shared zone sections. Read-only.",
+    "fields": [
+      {
+        "name": "cards.<SectionName>",
+        "type": "array",
+        "description": "Array of card objects currently in that section (see the card object shape below). Missing/empty sections aren't guaranteed to be present, always guard with ?.",
+        "example": "cards.Hand ?? []"
+      }
+    ]
+  },
+  {
+    "id": "scripting-card-object",
+    "title": "Card object (inside cards.<Section>)",
+    "description": "The shape of a single card as read from the cards object.",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Unique runtime id of this card instance.",
+        "example": "\"c-9f2a\""
+      },
+      {
+        "name": "isTapped",
+        "type": "boolean",
+        "description": "Is the card currently tapped.",
+        "example": "true"
+      },
+      {
+        "name": "isFlipped",
+        "type": "boolean",
+        "description": "Is the card showing its back face (for dual faced cards).",
+        "example": "false"
+      },
+      {
+        "name": "owner",
+        "type": "string",
+        "description": "Player id that owns this card, or \"UNOWNED\" for a common/shared card.",
+        "example": "\"UNOWNED\""
+      },
+      {
+        "name": "counters",
+        "type": "array",
+        "description": "Per-card counters, always two even when empty.",
+        "example": "[{}, { \"value\": 3 }]"
+      }
+    ]
+  },
+  {
+    "id": "scripting-game-data",
+    "title": "game",
+    "description": "Values you can access in the game object.",
+    "fields": [
+      {
+        "name": "data",
+        "type": "object",
+        "description": "Your custom sections' current values, keyed by section name, same shape as each section's defaultValue. Mutate it directly to update a section.",
+        "example": "game.data.MyIdentity.hp = 10"
+      },
+      {
+        "name": "isHost",
+        "type": "boolean",
+        "description": "True if the current player is the host of the match.",
+        "example": "true"
+      },
+      {
+        "name": "turn.totalPlayers",
+        "type": "number",
+        "description": "Total number of players in the match.",
+        "example": "4"
+      },
+      {
+        "name": "turn.orderPosition",
+        "type": "number",
+        "description": "The current player's turn order position (0-indexed).",
+        "example": "0"
+      },
+      {
+        "name": "turn.count",
+        "type": "number",
+        "description": "Current global sum of all players turn count.",
+        "example": "17"
+      },
+      {
+        "name": "turn.isMyTurn",
+        "type": "boolean",
+        "description": "Is it currently this player's turn.",
+        "example": "true"
+      }
+    ]
+  },
+  {
+    "id": "scripting-blueprint-node",
+    "title": "Blueprint node",
+    "description": "One node of the blueprint tree. A node is either a plain string, or an object with the fields below.",
+    "fields": [
+      {
+        "name": "type",
+        "type": "string",
+        "required": true,
+        "description": "\"button\", \"IMG\", \"input-number\", \"loop\", or any standard HTML tag name (e.g. \"div\", \"span\"). For images and number inputs, use respectively \"IMG\" and \"input-number\" instead ot their standard HTML tag.",
+        "example": "\"button\""
+      },
+      {
+        "name": "props",
+        "type": "object",
+        "required": false,
+        "description": "Props/attributes passed to the underlying element (className, style, value...). String values support {{ }} expressions.",
+        "example": "{ \"className\": \"box\" }"
+      },
+      {
+        "name": "children",
+        "type": "",
+        "required": false,
+        "description": "A single node, a string, or an array of nodes, rendered inside this one.",
+        "example": "\"{{ game.data.MyIdentity.hp }}\""
+      },
+      {
+        "name": "onClick",
+        "type": "string",
+        "required": false,
+        "description": "Script run when this node is clicked. See the event context below.",
+        "example": "\"await draw()\""
+      },
+      {
+        "name": "onChange",
+        "type": "string",
+        "required": false,
+        "description": "Script run when this input-number changes. See the event context below.",
+        "example": "\"game.data.MyIdentity.hp = Number(value)\""
+      },
+      {
+        "name": "iterable",
+        "type": "string",
+        "required": false,
+        "description": "Only for type: \"loop\". A {{ }} expression resolving to an array from game.",
+        "example": "\"{{ game.data.MyIdentity.upgrades }}\""
+      },
+      {
+        "name": "template",
+        "type": "object",
+        "required": false,
+        "description": "Only for type: \"loop\". The node repeated for each item, with item.<field> and [index] available inside it.",
+        "example": "{ \"type\": \"div\", \"children\": \"{{ item.name }}\" }"
+      }
+    ]
+  },
+  {
+    "id": "scripting-event-context",
+    "title": "Script context (onClick, onChange, events)",
+    "description": "Identifiers available inside any script string run from a blueprint node's onClick/onChange, or from events.",
+    "fields": [
+      {
+        "name": "game",
+        "type": "object",
+        "description": "See the game object below.",
+        "example": "game.data.MyIdentity.hp"
+      },
+      {
+        "name": "cards",
+        "type": "object",
+        "description": "See the cards object below.",
+        "example": "cards.Hand"
+      },
+      {
+        "name": "functions",
+        "type": "object",
+        "description": "See the functions object above.",
+        "example": "await functions.draw(1)"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "description": "onChange only: the new value of the input.",
+        "example": "42"
+      },
+      {
+        "name": "delta",
+        "type": "number",
+        "description": "input-number onChange only: how much the value changed by (new - old).",
+        "example": "2"
+      },
+      {
+        "name": "deltaDisplay",
+        "type": "string",
+        "description": "input-number onChange only: the same change formatted with a sign, e.g. \"+2\" or \"-3\".",
+        "example": "\"+2\""
+      }
+    ]
   }
 ]

@@ -107,6 +107,8 @@
 .panel-content .dot{ background: var(--pip-array); }
 .panel-translations{ border-left-color: var(--pip-object); }
 .panel-translations .dot{ background: var(--pip-object); }
+.panel-scripting{ border-left-color: var(--tcg-main-dark); }
+.panel-scripting .dot{ background: var(--tcg-main-dark); }
 
 /* Wrapper for hand-written SVG diagrams: local horizontal scroll instead of
    ever letting a diagram push the whole page wider. */
@@ -135,6 +137,23 @@
 .pip-legend .pip-array{background:var(--pip-array)}
 .pip-legend .pip-object{background:var(--pip-object); color:#fff}
 
+/* ===== Type pips outside FieldGroup.vue =====
+   FieldGroup.vue's <style> is scoped, so its .pip rules only apply to the
+   table it renders. Raw <i class="pip pip-xxx"> written directly in
+   markdown (e.g. the function reference blocks in scripting.md) sits
+   outside that component instance and needs the same look defined here,
+   globally, instead. Keep both in sync if the look ever changes. */
+.pip{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:20px; height:18px; padding:0 4px; border-radius:4px;
+  font-family:var(--vp-font-family-mono); font-size:.6rem; font-weight:700; color:#12121a;
+}
+.pip-string{background:var(--pip-string)}
+.pip-number{background:var(--pip-number)}
+.pip-boolean{background:var(--pip-boolean); color:#fff}
+.pip-array{background:var(--pip-array)}
+.pip-object{background:var(--pip-object); color:#fff}
+
 /* This site is dark-only (it's built around the TCG Arena dark palette).
    hide VitePress's light/dark switch everywhere it can appear. */
 .VPSwitchAppearance,
@@ -144,5 +163,7 @@ div[class*="appearance"]{
   display: none !important;
 }
 
-/* Required/optional badges and type pips rely on custom.css vars,
-   the actual styling for those lives in FieldGroup.vue's scoped <style>. */
+/* Required/optional badges and type pips inside FieldGroup's own table
+   still rely on custom.css vars, but are styled in FieldGroup.vue's
+   scoped <style>. The global .pip rules above cover raw HTML written
+   directly in markdown, outside that component (see scripting.md). */

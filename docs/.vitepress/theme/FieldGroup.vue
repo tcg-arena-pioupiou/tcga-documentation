@@ -8,6 +8,14 @@ const props = defineProps({
 
 const group = computed(() => fields.find(g => g.id === props.id))
 
+// Certains groupes (cards, game, event context...) décrivent des valeurs
+// de lecture, pas des paramètres optionnels/obligatoires — "required" n'a
+// alors aucun sens et la clé est absente de tous leurs fields. Dans ce
+// cas, on masque la colonne entière plutôt que de deviner une valeur.
+const hasRequiredColumn = computed(() =>
+  group.value?.fields?.some(f => f.required !== undefined) ?? false
+)
+
 const typeMeta = {
   string:  { label: 'string',  pip: 'S'  },
   number:  { label: 'number',  pip: 'N'  },
@@ -29,7 +37,7 @@ const typeMeta = {
         <tr>
           <th>Field</th>
           <th>Type</th>
-          <th>Required</th>
+          <th v-if="hasRequiredColumn">Required</th>
           <th>Description</th>
           <th>Example</th>
         </tr>
@@ -42,7 +50,7 @@ const typeMeta = {
               {{ typeMeta[f.type]?.pip || '?' }}
             </span>
           </td>
-          <td>
+          <td v-if="hasRequiredColumn">
             <span v-if="f.required" class="badge badge-required">required</span>
             <span v-else class="badge badge-optional">optional</span>
           </td>
