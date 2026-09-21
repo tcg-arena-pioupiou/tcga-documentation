@@ -745,6 +745,13 @@
         "example": "true"
       },
       {
+        "name": "enterTapped",
+        "type": "object",
+        "required": false,
+        "description": "Can also be defined as a map by card type. Cards entering this section will start tapped/rotated if their type is mapped to true.",
+        "example": "{\n\"Unit\": true,\n\"Artifact\": false\n}"
+      },
+      {
         "name": "keepTappedNewTurn",
         "type": "boolean",
         "required": false,

@@ -78,6 +78,7 @@ export default defineConfig({
           { text: 'Dual faced cards', link: '/content-files#card-file-dual-faced-cards' },
           { text: 'Legality', link: '/content-files#card-file-legality' },
           { text: 'Tokens shortcut', link: '/content-files#card-file-tokens-shortcut' },
+          { text: 'Advanced mana', link: '/content-files#card-file-advanced-mana' },
           { text: 'Card file generation script', link: '/content-files#card-file-script' },
           { text: 'Prebuilt decks', link: '/content-files#prebuilt-decks' }
         ]

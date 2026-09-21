@@ -93,6 +93,46 @@ If you have defined in your deckbuilding format a `legalityCode`, add a `_legal`
 
 Add a `tokens` array of card ids to any card entry (referencing other entries in the same `cards.json`) to let players right-click that card and create one of those as a token, the same way some games let certain cards summon their own token creatures. The referenced card can be any card and doesn't need to be a token itself. Whatever gets created through this field is simply treated as one.
 
+Having cards on the board with a token shortcut will make them available in the section's quick action menu.
+
+### Advanced mana {#card-file-advanced-mana}
+
+Instead of a plain number, the `cost` value on `face.front` and `face.back` (never on the root) can be a **string** built from symbols in curly braces:
+
+- `{N}`: N generic mana, payable with any mana source.
+- `{C}`: one colorless mana. Colorless can only be paid with a colorless source.
+- `{X}`: one mana of color `X`. Colors aren't hardcoded: `X` can be any label your game uses (`W`, `Fire`, `1`... whatever fits your color pie).
+- `{X/Y}`: one mana of either color `X` or `Y`, whichever autopay finds more convenient to pay.
+- `{N/X}`: either `N` generic mana, or one mana of color `X`. Autopay tries `X` first and only falls back to `N` generic if nothing on the board produces `X`.
+
+A cost can combine several symbols, e.g. `"{2}{W}{U/R}"` means 2 generic mana, one white, and one blue-or-red.
+
+::: tip Variable costs
+This engine has no concept of a player-chosen value resolved at cast time (an "X cost"). If your game has that mechanic, resolve it to a fixed number before writing it to `cards.json` (commonly 0), or build your own input flow for it, otherwise autopay will treat the unrecognized symbol as a literal color, not a variable.
+:::
+
+To let a card **produce** mana when tapped, add a `_mana` array <i class="pip pip-array">[]</i> to `face.front` and/or `face.back` (never the root). Each entry is one activatable ability, written as a string in the form `<additional cost>:<mana produced>`.
+
+Tapping the card itself is always implied and never needs to be written, it's the one thing every ability shares. The part before the colon is any *extra* cost required on top of tapping, using the same `{}` syntax as above, left empty for a free ability:
+
+```json
+"_mana": [":{W}", "{1}:{U}{U}"]
+```
+
+The first ability taps the card for free to produce one white mana. The second costs 1 additional generic mana, paid from other sources, to produce two blue mana.
+
+On the production side (after the colon):
+- Concatenated symbols (`{W}{B}`) mean that many mana are produced at once.
+- `{X/Y}` means the card produces one mana that resolves as either color, whichever is more useful at the time.
+- `{Any}` means one mana of any color (colorless excluded).
+- If a single ability can produce different, non-interchangeable combinations (e.g. either two of the same color or one of each of two different colors), separate them with `|`: `"{W}{W}|{U}{R}"`.
+
+Whenever using advanced mana, autopay looks at every untapped card in the mana zone, works out which combination of taps (including activating paid abilities, whose own cost gets paid for the same way), covers the cost, and taps them. It favors free sources over paid ones when both work equally well, prefers a source that produces exactly the color needed over one that could produce several, and avoids wasting produced mana whenever an alternative exists.
+
+::: tip Keeping things simple
+None of this is required. If `cost` is left as a plain number, autopay falls back to the original behavior: it taps that many untapped cards from the mana zone, one card counting for exactly one mana, ignoring `_mana` entirely.
+:::
+
 ## Card file generation scripts {#card-file-script}
 
 Both scripts below do the same thing: loop over your raw card data and write `cards.json`. They only differ in *where the raw data comes from*. The only part you need to edit is `mapCard()`: fill in whatever fields your own source actually has.

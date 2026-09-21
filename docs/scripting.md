@@ -136,6 +136,8 @@ Calling a function declared in one of your `.js` files works the same way. Just 
 | `onUpdate` | Any value inside this section's own `game.data` changes. |
 | `onOpponentUpdate` | The opponent's section with the same key had a change to it's `game.data` value. |
 | `onCardsUpdate` | A card changes happened anywhere on the board (moved, tapped, created...). The call is debounced: it fires once, shortly after the last change, never once per individual card. |
+| `onCardsEnter` | This event can only be added to a regular section. It is triggered whenever one or more cards enter the section. The cards that triggered the event are available in the `transitionCards` object as they were before entering. |
+| `onCardsLeave` | This event can only be added to a regular section. It is triggered whenever one or more cards leave the section. The cards that triggered the event are available in the `transitionCards` object as they were before leaving. |
 
 
 ::: warning
@@ -335,6 +337,48 @@ Posts a line to the game log. No `await` needed.
 
 ```js
 functions.chatLog("has clicked the forbidden button")
+```
+
+---
+
+#### `functions.hideCards(cardsArray, status)`
+
+Change the visibility of a cards array. 
+
+- `cardsArray` <i class="pip pip-array">[]</i> *(required)*: the array of cards whose visibility will be changed.
+- `cardsArray` <i class="pip pip-string">S</i> *(required)*: determines who can see the cards. Can be:
+`"yes"`: the cards are visible to everyone.
+`"no"`: the cards are hidden from everyone.
+`"opponent-only"`: the cards are visible only to opponents.
+A `playerId`: toggles the visibility of each card for the specified player based on its current visibility to that player.
+
+```js
+await functions.hideCards(secretZoneCards, "no")
+```
+
+---
+
+#### `functions.getDeck()`
+
+Returns the player's deck in read-only mode.
+
+Returns <i class="pip pip-array">[]</i>: the player's deck. Index `0` represents the bottom of the deck, while the last index represents the top.
+
+```js
+await functions.getDeck()
+```
+
+---
+
+#### `functions.payManaCost(costStr)`
+
+Pays as much as possible of the `costStr`using cards in the `Mana`section.
+
+- `costStr` <i class="pip pip-string">S</i> *(required)*: string representing the cost to pay.
+
+```js
+await functions.payManaCost("{5}{W}{W}")
+await functions.payManaCost("6")
 ```
 
 ---
