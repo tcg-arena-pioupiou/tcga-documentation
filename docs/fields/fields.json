@@ -1028,7 +1028,7 @@
         "example": "true"
       },
       {
-        "name": "isisToken",
+        "name": "isToken",
         "type": "boolean",
         "required": false,
         "description": "Is the card a token? If yes, it can only be created during a game and can't be added to a deck itself.",
