@@ -134,10 +134,10 @@ Calling a function declared in one of your `.js` files works the same way. Just 
 | `onPlayersReady` | Every player has finished all pre-game steps and are ready to play. |
 | `onNewTurn` | A new turn begins (any player, not only for the active player). |
 | `onUpdate` | Any value inside this section's own `game.data` changes. |
-| `onOpponentUpdate` | The opponent's section with the same key had a change to it's `game.data` value. |
+| `onOpponentUpdate` | The opponent's section with the same key had a change to its `game.data` value. The other player's data is available in `opponentGame`, same shape as `game`. |
 | `onCardsUpdate` | A card changes happened anywhere on the board (moved, tapped, created...). The call is debounced: it fires once, shortly after the last change, never once per individual card. |
-| `onCardsEnter` | This event can only be added to a regular section. It is triggered whenever one or more cards enter the section. The cards that triggered the event are available in the `transitionCards` object as they were before entering. |
-| `onCardsLeave` | This event can only be added to a regular section. It is triggered whenever one or more cards leave the section. The cards that triggered the event are available in the `transitionCards` object as they were before leaving. |
+| `onCardsEnter` | This event can only be added to a regular section. It is triggered whenever one or more cards enter the section. The cards that triggered the event are available in the `transitionCards` array, as they were before entering. |
+| `onCardsLeave` | This event can only be added to a regular section. It is triggered whenever one or more cards leave the section. The cards that triggered the event are available in the `transitionCards` array, as they were before leaving. |
 
 
 ::: warning
@@ -192,7 +192,7 @@ Every function needs `await`, except `getCardData` and `chatLog`, which resolve 
 
 #### `functions.getCardData(card)`
 
-Synchronous read of a card's static definition (same data as in your `cards.json`), resolved for its current face. No `await` needed.
+Synchronous read of a card's static definition: the entry of this card in your `cards.json`, with all its faces and translations, not only the face currently showing. No `await` needed.
 
 - `card` <i class="pip pip-object">{}</i> *(required)*: the card object to read, from `cards`.
 
@@ -287,7 +287,7 @@ await functions.draw(1, false, "ShieldSection")
 
 ---
 
-#### `functions.drawFromExtraDeck(extraDeck, count, drawFromBottom, forceDestination)`
+#### `functions.drawFromExtraDeck(extraDeck, count, drawFromBottom?, forceDestination?)`
 
 Draws from a named extra-deck-type section, similar to `draw()`.
 
@@ -329,7 +329,7 @@ await functions.changeCounterValue(0, 20)
 
 ---
 
-#### `functions.chatLog(message, params?)`
+#### `functions.chatLog(message)`
 
 Posts a line to the game log. No `await` needed.
 
@@ -343,17 +343,17 @@ functions.chatLog("has clicked the forbidden button")
 
 #### `functions.hideCards(cardsArray, status)`
 
-Change the visibility of a cards array. 
+Change the visibility of a cards array. `status` takes the same values as `isHidden` when you define a section.
 
 - `cardsArray` <i class="pip pip-array">[]</i> *(required)*: the array of cards whose visibility will be changed.
-- `cardsArray` <i class="pip pip-string">S</i> *(required)*: determines who can see the cards. Can be:
-`"yes"`: the cards are visible to everyone.
-`"no"`: the cards are hidden from everyone.
-`"opponent-only"`: the cards are visible only to opponents.
+- `status` <i class="pip pip-string">S</i> *(required)*: determines who can see the cards. Can be:
+`"no"`: the cards are visible to everyone.
+`"yes"`: the cards are face down.
+`"opponent-only"`: the cards are face down only for opponents.
 A `playerId`: toggles the visibility of each card for the specified player based on its current visibility to that player.
 
 ```js
-await functions.hideCards(secretZoneCards, "no")
+await functions.hideCards(secretZoneCards, "yes")
 ```
 
 ---
@@ -379,6 +379,44 @@ Pays as much as possible of the `costStr`using cards in the `Mana`section.
 ```js
 await functions.payManaCost("{5}{W}{W}")
 await functions.payManaCost("6")
+```
+
+---
+
+#### `functions.toggleOptionalSection(key, enabled)`
+
+Enables or disables an optional section for the current player.
+
+- `key` <i class="pip pip-string">S</i> *(required)*: the `key` given in the `optional` object of the layout node(s).
+- `enabled` <i class="pip pip-boolean">B</i> *(required)*: true to show them, false to hide them.
+
+```js
+await functions.toggleOptionalSection("Attack lane 2", game.turn.totalPlayers >= 3)
+```
+
+---
+
+#### `functions.createCardEffect(card)`
+
+Adds a temporary black and white duplicate of the card to the stack, to represent the card's effect. Same as the `T` shortcut in game.
+
+- `card` <i class="pip pip-object">{}</i> *(required)*: the card object, read from `cards`.
+
+```js
+await functions.createCardEffect(myCard)
+```
+
+---
+
+#### `functions.groupCard(toCard, card)`
+
+Same as right click -> group. Puts `card` under `toCard`.
+
+- `toCard` <i class="pip pip-object">{}</i> *(required)*: the card that receives the group.
+- `card` <i class="pip pip-object">{}</i> *(required)*: the card to put under it.
+
+```js
+await functions.groupCard(toCard, card)
 ```
 
 ---

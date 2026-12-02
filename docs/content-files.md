@@ -23,7 +23,7 @@ next:
     "id": "cardId",
     "face": {
       "front": {
-        "name": { "name": "cardName" },
+        "name": "cardName",
         "type": "cardType",
         "cost": 3,
         "image": "https://example.com/cards/cardId.webp"
@@ -48,13 +48,13 @@ If the card has a playable back, you can add a back face as shown below.
     "id": "cardId",
     "face": {
       "front": {
-        "name": { "name": "cardName" },
+        "name": "cardName",
         "type": "cardType",
         "cost": 3,
         "image": "https://example.com/cards/cardId.webp"
       },
       "back": {
-        "name": { "name": "backCardName" },
+        "name": "backCardName",
         "type": "backCardType",
         "cost": 7,
         "image": "https://example.com/cards/backCardId.webp"
@@ -73,7 +73,7 @@ The regular card back image is defined in the `gamefile.json`. `face.back` is op
 
 ### Card legality {#card-file-legality}
 
-If you have defined in your deckbuilding format a `legalityCode`, add a `_legal` map to your cards with a key for each `legalityCode` you have defined. The code value can be `true` if he card is legal, `false` if the card is not legal, or a `number` to override the deckbuilding limit for this card.
+If you have defined in your deckbuilding format a `legalityCode`, add a `_legal` map to your cards with a key for each `legalityCode` you have defined. The code value can be `true` if the card is legal, `false` if the card is not legal, or a `number` to override the deckbuilding limit for this card.
 
 ```json
 {

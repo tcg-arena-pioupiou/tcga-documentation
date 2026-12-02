@@ -22,7 +22,7 @@ hero:
 
 ## What this file does
 
-A `gamefile.json` describes a game end to end: its name, how a legal deck is built, what happens on each turn, which board sections exist (units, ressorces, token zone...), and how they're laid out visually. The engine reads this file and renders the matching game. You never touch the engine's code.
+A `gamefile.json` describes a game end to end: its name, how a legal deck is built, what happens on each turn, which board sections exist (units, resources, token zone...), and how they're laid out visually. The engine reads this file and renders the matching game. You never touch the engine's code.
 
 > **Examples.** You can find full game files from complete games on Discord.
 
@@ -31,10 +31,15 @@ A `gamefile.json` describes a game end to end: its name, how a legal deck is bui
 | Key | Contains |
 |---|---|
 | `name` | The game's display name |
+| `menuBackgroundImage` | Background image for the menu screen |
+| `cardRotation` | Rotation applied to tapped cards |
+| `customHelp` | Text shown in the in-game Help menu |
 | `deckBuilding` | Playable formats and deck-construction rules |
 | `gameplay` | One block per format: mulligan, turn structure, tokens, board layout |
 | `defaultRessources` | Default background images and a link to prebuilt decks |
 | `cards` | Where card data and the card-back image come from |
+| `translationsUrl` | Optional translation file, see Translations |
+| `scriptsUrls` | Optional .js files, see Scripting |
 
 ## Quick start
 
@@ -64,7 +69,7 @@ This is the smallest valid file: a single section, nothing optional.
           "content": [{ "section": "Board" }]
         },
         "sectionsDict": {
-          "Board": { "isHidden": "no", "height": "MEDIUM", "alignment": "CENTER" }
+          "Board": { "isHidden": "no", "height": 20, "alignment": "CENTER" }
         }
       }
     }
@@ -88,7 +93,7 @@ Where the game's content lives: background images, prebuilt decks, and the card 
 
 ## Where to go next
 
-Five panels cover the rest of the configuration, each focused on one specific part:
+Six panels cover the rest of the configuration, each focused on one specific part:
 
 <div class="card-grid">
   <a class="mini-card" href="/deck-building"><span class="dot dot-gold"></span><strong>Deck building</strong><br>Formats and deck-construction rules.</a>
@@ -96,6 +101,7 @@ Five panels cover the rest of the configuration, each focused on one specific pa
   <a class="mini-card" href="/sections"><span class="dot dot-blue"></span><strong>Sections & layout</strong><br>How the board itself is built. The densest chapter.</a>
   <a class="mini-card" href="/content-files"><span class="dot dot-green"></span><strong>Card & deck files</strong><br>Generate cards.json and build prebuilt decks.</a>
   <a class="mini-card" href="/translations"><span class="dot dot-violet"></span><strong>Translations</strong><br>Optional: multiple languages for cards and UI text.</a>
+  <a class="mini-card" href="/scripting"><span class="dot dot-main"></span><strong>Scripting</strong><br>Optional: custom behavior through .js files.</a>
 </div>
 
 <style>

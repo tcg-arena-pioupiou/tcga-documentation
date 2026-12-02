@@ -67,6 +67,7 @@ export default defineConfig({
           { text: 'The sectionsDict', link: '/sections#sectionsdict' },
           { text: 'Extra decks', link: '/sections#extra-decks' },
           { text: 'Auto-play destinations', link: '/sections#auto-play-destinations' },
+          { text: 'Starting cards on board', link: '/sections#starting-cards-already-on-the-board' },
           { text: 'Custom sections', link: '/sections#custom-sections' },
           { text: 'Naming conventions', link: '/sections#naming-conventions' }
         ]

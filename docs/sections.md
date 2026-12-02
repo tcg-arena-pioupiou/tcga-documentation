@@ -110,7 +110,7 @@ Once a section is placed in the `layout` tree, you still need to define **how it
 "sectionsDict": {
   "Board": {
     "isHidden": "no",
-    "height": "MEDIUM",
+    "height": 20,
     "alignment": "CENTER"
   }
 }
@@ -132,14 +132,14 @@ An "extra deck" (a second, separate deck players draw or play from, common in ma
 "sectionsDict": {
   "Extra-deck": {
     "isHidden": "yes",
-    "height": "MEDIUM",
+    "height": 20,
     "alignment": "DECK",
     "displayedTitle": "Extra deck"
   }
 }
 ```
 
-Clicking a card in this section plays it using the section's `autoPlayFromHand` value (below). Use `drawDestinations` on the same entry if drawn cards should scatter to different sections depending on card type instead of a single default.
+Clicking this section draws a card from it. By default, the card goes where `sections.autoPlayFromHand` (below) sends its type. Add `drawDestinations` on the same entry to override that: it maps each card type to a destination section, with `_default` for the types you don't list. The same applies to cards drawn from it at the start of a turn.
 
 ### Auto-play destinations
 
@@ -157,6 +157,16 @@ Clicking a card in this section plays it using the section's `autoPlayFromHand` 
   "Spell": "Discard"
 }
 ```
+
+### Starting cards already on the board
+
+Some games deal specific deck categories straight onto the board before the first turn (a leader, a commander, a base) instead of starting with them in the deck. Cards will be removed from the deck after the sideboard step, before the mulligan.
+
+```json
+"categoriesAlreadyOnBoard": ["Leader->Leader", "Commander"]
+```
+
+Each entry is either a plain category name, which lands in the section of the same name, or `"Category->Section"` to send it to a differently named section instead.
 
 ### Custom sections {#custom-sections}
 
@@ -183,10 +193,10 @@ A custom section **isn't a separate structure**. It's a normal `sectionsDict` en
 }
 ```
 
-A custom section can also react to game events instead of only user input. See the `events` row in the table above (`onStart`, `onNewTurn`, `onOpponentUpdate`).
+A custom section can also react to game events instead of only user input. See the Scripting panel for the full event list (`onStart`, `onNewTurn`, `onOpponentUpdate`, `onCardsEnter`...).
 
-::: tip Placement matters
-Custom sections are often positioned with absolute CSS (`position: absolute`) so they can float over the board. Place them **last** in your `layout` tree, otherwise a section defined after them can end up rendered on top and block their inputs from being clicked.
+::: tip Stacking order
+Cards are always rendered on top of every custom section, regardless of where it sits in your `layout` tree. Moving a custom block won't stop a card from covering it. Between two custom blocks, the one defined later in `layout` renders above the earlier one.
 :::
 
 This mode is more technical than the rest of the file. For a first game, it's fine to define only plain sections and add a custom one later if you need a specific widget.
