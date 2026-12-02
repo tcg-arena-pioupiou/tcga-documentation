@@ -27,6 +27,10 @@ Scripting is done in two parts:
 - A series of `sectionsDict` entries with `type: "custom"`. This is where you call functions from your `.js` files, and build custom rendering blocks to display values and let players interact with them.
 - A series of `.js` files. You can have any number of them: declare their URLs in the `scriptsUrls` array of your `game.json`. They contain all the functions that get called throughout the game.
 
+::: warning A custom section is required
+Scripting only works if at least one custom section is present in your `layout`. Even if you don't want to display anything, add one to the layout, otherwise your scripts never run.
+:::
+
 ## Custom type sections
 
 Declared in your `sectionsDict` using `type: "custom"`. Instead of holding cards, this kind of section renders a small custom UI (a counter, a button, a status panel...) built from a `blueprint`, and can react to game events through `events`. Add them to your `layout` like regular sections.
@@ -174,7 +178,7 @@ const hasEnemies = (cards.EngagedEnemies ?? []).length > 0
 
 <FieldGroup id="scripting-cards-data" />
 
-Each card in these arrays has the following shape:
+Each card in these arrays has the following shape. Only some of the properties of a card are listed here.
 
 <FieldGroup id="scripting-card-object" />
 

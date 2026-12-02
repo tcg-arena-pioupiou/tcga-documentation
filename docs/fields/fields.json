@@ -22,7 +22,7 @@
         "name": "cardRotation",
         "type": "number",
         "required": false,
-        "description": "Rotation in degrees applied to tapped cards. Default is 45 degrees.<format>.",
+        "description": "Rotation in degrees applied to tapped cards. Default is 45 degrees.",
         "example": "90"
       },
       {
@@ -38,6 +38,13 @@
         "required": false,
         "description": "URL of a JSON file with UI and card text translations.",
         "example": "\"https://example.com/translations.json\""
+      },
+      {
+        "name": "scriptsUrls",
+        "type": "array",
+        "required": false,
+        "description": "URLs of .js files loaded for scripting, see the Scripting panel. Fully optional, only needed for advanced custom behavior.",
+        "example": "[\"https://example.com/functions.js\"]"
       }
     ]
   },
@@ -115,6 +122,13 @@
         "required": false,
         "description": "Must match a key under deckBuilding.deckRulesets. Omit if the format has no ruleset restrictions.",
         "example": "\"Classic\""
+      },
+      {
+        "name": "gameModes",
+        "type": "array",
+        "required": false,
+        "description": "Used by matchmaking: each entry is a game mode a player can search for, with the number of players to find for it.",
+        "example": "[\n  {\n    \"title\": \"Duel\",\n    \"players\": 2\n  },\n  {\n    \"title\": \"Free for all\",\n    \"players\": 4\n  }\n]"
       }
     ]
   },
@@ -185,6 +199,13 @@
         "required": false,
         "description": "Overrides the top-level cardRotation for this format only.",
         "example": "90"
+      },
+      {
+        "name": "onDeckEmpty.refillFrom",
+        "type": "string",
+        "required": false,
+        "description": "Name of a section. When the deck runs empty, it is refilled from this section.",
+        "example": "\"Cycle\""
       }
     ]
   },
@@ -225,9 +246,10 @@
         "name": "mulliganCycle.steps",
         "type": "array",
         "required": false,
-        "description": "The action sequence played on each mulligan, in order, pick only the ones you need.",
+        "description": "The action sequence played on each mulligan, in order, pick only the ones you need. reveal shows the player's hand to the opponent(s), useful to check a mulligan condition.",
         "example": "[\"toBottom\", \"draw\"]",
         "values": [
+          "reveal",
           "toBottom",
           "toTop",
           "draw",
@@ -270,6 +292,7 @@
         "description": "Same step values as mulliganCycle.steps, for this second step. applyPenalty reduces the hand size by one. It can be called multiple times to reduce it by more than one.",
         "example": "[\"toBottom\"]",
         "values": [
+          "reveal",
           "toBottom",
           "toTop",
           "draw",
@@ -290,6 +313,13 @@
         "required": false,
         "description": "Same as mulliganCycle.keepCardsOrder, for this second step.",
         "example": "true"
+      },
+      {
+        "name": "default / \"1\" / \"2\"...",
+        "type": "object",
+        "required": false,
+        "description": "Instead of one mulligan object, you can give one object per seat in the turn order (\"1\" is the first player, \"2\" the second...), plus \"default\" for every seat you don't list. Each value takes the same fields as the rest of this table.",
+        "example": "{\n  \"default\": {\n    \"startingHandSize\": 7\n  },\n  \"1\": {\n    \"startingHandSize\": 6\n  }\n}"
       }
     ]
   },
@@ -509,6 +539,13 @@
         "required": false,
         "description": "If true, the chosen starting player decides who goes first.",
         "example": "true"
+      },
+      {
+        "name": "decksToPick",
+        "type": "number",
+        "required": false,
+        "description": "Number of decks each player picks, which are then merged into a single one.",
+        "example": "2"
       }
     ]
   },
@@ -558,6 +595,20 @@
         "required": false,
         "description": "Where a card goes once it finishes resolving from the stack, keyed by card type, typically \"Discard\" for spells, or a permanent's board section. Use \"GROUP\" as a destination to attach it to another card.",
         "example": "{\n  \"Spell\": \"Discard\"\n}"
+      }
+    ]
+  },
+  {
+    "id": "categories-already-on-board",
+    "title": "sections.categoriesAlreadyOnBoard",
+    "description": "Cards of the deck that start the game on the board.",
+    "fields": [
+      {
+        "name": "categoriesAlreadyOnBoard",
+        "type": "array",
+        "required": false,
+        "description": "Deck categories whose cards start on the board instead of in the deck. An entry is a category name, or \"Category->Section\" to put the cards of that category in a section with a different id.",
+        "example": "[\"Commander\", \"Hero->MainCharacter\"]"
       }
     ]
   },
@@ -637,7 +688,7 @@
         "name": "layout",
         "type": "object",
         "required": true,
-        "description": "A layout tree, same node shape as sections.layout. For 2v2 boards, use reverseForOppositeSide on a node instead of isSymmetricalForOpponents.",
+        "description": "A layout tree, same node shape as sections.layout. For 2v2 boards, use reverseForOppositeSide on a node instead of isSymmetricalForOpponents. Any section used here still needs its own entry in sectionsDict, and a script can still only move its own cards (owner === game.playerId), even inside the shared zone.",
         "example": "{\n  \"direction\": \"column\",\n  \"content\": [ ... ]\n}"
       }
     ]
@@ -661,15 +712,10 @@
       },
       {
         "name": "height",
-        "type": "string",
+        "type": "number",
         "required": true,
-        "description": "Size of the section, one of the presets below (for prototyping), or a plain number to set an exact height in vh (recommended).",
-        "example": "\"MEDIUM\"",
-        "values": [
-          "SMALL",
-          "MEDIUM",
-          "DEFAULT"
-        ]
+        "description": "Height of the section, in vh.",
+        "example": "20"
       },
       {
         "name": "alignment",
@@ -739,17 +785,10 @@
       },
       {
         "name": "enterTapped",
-        "type": "boolean",
+        "type": "boolean / object",
         "required": false,
-        "description": "Cards entering this section start tapped/rotated.",
-        "example": "true"
-      },
-      {
-        "name": "enterTapped",
-        "type": "object",
-        "required": false,
-        "description": "Can also be defined as a map by card type. Cards entering this section will start tapped/rotated if their type is mapped to true.",
-        "example": "{\n\"Unit\": true,\n\"Artifact\": false\n}"
+        "description": "Cards entering this section start tapped/rotated. Give true for every card, or a map by card type: cards start tapped if their type is mapped to true.",
+        "example": "{\n  \"Unit\": true,\n  \"Artifact\": false\n}"
       },
       {
         "name": "keepTappedNewTurn",
@@ -776,14 +815,60 @@
         "name": "cardActionShortcut",
         "type": "object",
         "required": false,
-        "description": "Shows a different one-click shortcut on the top left corner of cards in this section, e.g. to move them straight to another section.",
-        "example": "{\n  \"action\": \"MOVE\",\n  \"actionData\": {\n    \"destination\": \"Discard\"\n  }\n}"
+        "description": "Shows a different one-click shortcut on the top left corner of cards in this section, e.g. to move them straight to another section. image optionally overrides the icon shown for the shortcut.",
+        "example": "{\n  \"action\": \"MOVE\",\n  \"actionData\": {\n    \"destination\": \"Discard\"\n  },\n  \"image\": \"https://example.com/icon.png\"\n}"
+      },
+      {
+        "name": "reverseZOrder",
+        "type": "boolean",
+        "required": false,
+        "description": "Reverses which card visually sits on top of the pile in this section.",
+        "example": "true"
+      },
+      {
+        "name": "lockCards",
+        "type": "boolean / array",
+        "required": false,
+        "description": "Locks the cards of this section. true locks every action, or give an array to lock only some of them.",
+        "example": "[\"drag\"]",
+        "values": [
+          "click",
+          "drag",
+          "zoom"
+        ]
+      },
+      {
+        "name": "direction",
+        "type": "string",
+        "required": false,
+        "description": "Stacks the cards of this section vertically.",
+        "example": "\"vertical\"",
+        "values": [
+          "vertical"
+        ]
+      },
+      {
+        "name": "clickAction",
+        "type": "string",
+        "required": false,
+        "description": "Extra decks only. \"search\" opens the search panel to look through the deck.",
+        "example": "\"search\"",
+        "values": [
+          "search"
+        ]
+      },
+      {
+        "name": "autoPayFrom",
+        "type": "boolean",
+        "required": false,
+        "description": "If true, the mana cost is paid automatically when a card leaves this section, i.e. when it's played from it.",
+        "example": "true"
       },
       {
         "name": "drawDestinations",
         "type": "object",
         "required": false,
-        "description": "For a deck-like section (e.g. an extra deck): where a card goes when drawn from it, either by click or at new turn, keyed by card type. Use \"_default\" for any type not explicitly listed.",
+        "description": "For an extra deck: where a card goes when drawn from it, either by click or at new turn, keyed by card type. Overrides sections.autoPlayFromHand for this section. Use \"_default\" for any type not explicitly listed. Order of priority: the type's entry here, then \"_default\", then sections.autoPlayFromHand for that type, then Stack.",
         "example": "{\n  \"_default\": \"Stack\",\n  \"Creature\": \"Board\"\n}"
       },
       {
@@ -821,7 +906,7 @@
         "name": "blueprint",
         "type": "object",
         "required": true,
-        "description": "The UI element tree (type, props, children) that renders this section. onChange expressions have access to value (the new value), delta (the change amount), and a chatLog(message) helper to post to the game log.",
+        "description": "The UI element tree (type, props, children) that renders this section. Always rendered behind the cards, whatever its position in layout. See the Scripting panel for the full node shape and the script context available in onClick/onChange.",
         "example": "{\n  \"type\": \"div\",\n  \"children\": [ ... ]\n}"
       },
       {
@@ -832,15 +917,31 @@
         "example": "true"
       },
       {
+        "name": "playerRenderOnly",
+        "type": "boolean",
+        "required": false,
+        "description": "If true, the block is only displayed for the player it belongs to.",
+        "example": "true"
+      },
+      {
         "name": "events",
         "type": "object",
         "required": false,
-        "description": "Script expressions run on specific triggers.",
+        "description": "Script expressions run on specific triggers. See the Scripting panel for what each event fires on.",
         "example": "{\n  \"onNewTurn\": \"game.data.Boost.value = 0\"\n}",
         "values": [
           "onStart",
+          "onPlayersDeckPicked",
+          "onPlayersSideboardClosed",
+          "onPlayersBoardCardSelected",
+          "onPlayersMulligan",
+          "onPlayersReady",
           "onNewTurn",
-          "onOpponentUpdate"
+          "onUpdate",
+          "onOpponentUpdate",
+          "onCardsUpdate",
+          "onCardsEnter",
+          "onCardsLeave"
         ]
       }
     ]
@@ -985,14 +1086,14 @@
         "type": "string",
         "required": true,
         "description": "The card type value when deckbuilding.",
-        "example": "card-092"
+        "example": "\"Creature\""
       },
       {
         "name": "cost",
         "type": "number",
         "required": true,
         "description": "The card cost value when deckbuilding.",
-        "example": "card-092"
+        "example": "3"
       },
       {
         "name": "ANYTHING",
@@ -1010,7 +1111,7 @@
         "name": "face.front",
         "type": "object",
         "required": true,
-        "description": "Front face of a card. Must have a name, type, cost and image. Those type and cost values will the one used when playing the card.",
+        "description": "Front face of a card. Must have a name, type, cost and image. Those type and cost values will be the ones used when playing the card.",
         "example": "{\n \"name\": \"cardName\",\n \"type\": \"cardType\",\n \"cost\": 3,\n \"image\": \"cardImageUrl\"\n}"
       },
       {
@@ -1039,10 +1140,10 @@
         "type": "array",
         "required": false,
         "description": "Array of other cardIds that the card can quickly create when right clicking it (see Token creation shortcut below).",
-        "example": "['card-003', 'card-291']"
+        "example": "[\"card-003\", \"card-291\"]"
       },
       {
-        "name": "legality",
+        "name": "_legal",
         "type": "object",
         "required": false,
         "description": "Map of available legalityCode to restrict the card availability or count depending on the chosen format (see Card legality below).",
@@ -1091,6 +1192,12 @@
         "type": "string",
         "description": "Player id that owns this card, or \"UNOWNED\" for a common/shared card.",
         "example": "\"UNOWNED\""
+      },
+      {
+        "name": "position",
+        "type": "object",
+        "description": "Current location of the card: section (the sectionsDict name) and index (its position within that section's array).",
+        "example": "{ \"section\": \"Hand\", \"index\": 2 }"
       },
       {
         "name": "counters",
@@ -1152,7 +1259,7 @@
         "name": "type",
         "type": "string",
         "required": true,
-        "description": "\"button\", \"IMG\", \"input-number\", \"loop\", or any standard HTML tag name (e.g. \"div\", \"span\"). For images and number inputs, use respectively \"IMG\" and \"input-number\" instead ot their standard HTML tag.",
+        "description": "\"button\", \"IMG\", \"input-number\", \"loop\", or any standard HTML tag name (e.g. \"div\", \"span\"). For images and number inputs, use respectively \"IMG\" and \"input-number\" instead of their standard HTML tag.",
         "example": "\"button\""
       },
       {
@@ -1239,6 +1346,18 @@
         "type": "string",
         "description": "input-number onChange only: the same change formatted with a sign, e.g. \"+2\" or \"-3\".",
         "example": "\"+2\""
+      },
+      {
+        "name": "transitionCards",
+        "type": "array",
+        "description": "onCardsEnter/onCardsLeave only: the cards that triggered the event, as they were just before entering/leaving. Each one carries position.section, the section it's coming from (onCardsEnter) or leaving (onCardsLeave).",
+        "example": "transitionCards[0].position.section"
+      },
+      {
+        "name": "opponentGame",
+        "type": "object",
+        "description": "onOpponentUpdate only: same shape as game, but holding the data of the player whose section just changed.",
+        "example": "opponentGame.data.MyIdentity.hp"
       }
     ]
   }

@@ -6,9 +6,6 @@ hero:
   text: Define your game with JSON, from cards and decks to gameplay.
   tagline: A guide for TCG Arena game creators.
   actions:
-    - theme: brand
-      text: Quick start
-      link: /#quick-start
     - theme: alt
       text: Deck building
       link: /deck-building
@@ -31,15 +28,9 @@ A `gamefile.json` describes a game end to end: its name, how a legal deck is bui
 | Key | Contains |
 |---|---|
 | `name` | The game's display name |
-| `menuBackgroundImage` | Background image for the menu screen |
-| `cardRotation` | Rotation applied to tapped cards |
-| `customHelp` | Text shown in the in-game Help menu |
 | `deckBuilding` | Playable formats and deck-construction rules |
 | `gameplay` | One block per format: mulligan, turn structure, tokens, board layout |
-| `defaultRessources` | Default background images and a link to prebuilt decks |
 | `cards` | Where card data and the card-back image come from |
-| `translationsUrl` | Optional translation file, see Translations |
-| `scriptsUrls` | Optional .js files, see Scripting |
 
 ## Quick start
 
