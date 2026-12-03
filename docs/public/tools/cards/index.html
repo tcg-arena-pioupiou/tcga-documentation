@@ -137,8 +137,10 @@ input[type=number]::-webkit-inner-spin-button{opacity:.4}
 /* App frame */
 #shell{display:grid;grid-template-rows:52px minmax(0,1fr) 28px;height:100%}
 .top{display:flex;align-items:center;gap:18px;padding:0 12px 0 16px;background:var(--bs-body-bg-secondary);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap;padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
-.brand:hover .brand-name{color:var(--main-color-hover)}
+.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap;padding:6px 10px;margin-left:-10px;background:none;border:0;border-radius:var(--r);color:inherit;font:inherit;cursor:pointer;transition:background-color .12s}
+.brand:hover{background:var(--bs-body-bg)}
+.brand:hover>span{color:#fff}
+.brand:active{background:rgba(var(--main-color-rgb),.18)}
 .brand:focus-visible{outline:2px solid var(--main-color);outline-offset:3px;border-radius:var(--r2)}
 .brand>span{color:var(--tx2);font-weight:600}
 .brand-name{color:var(--main-color);font-weight:800;font-size:17px;letter-spacing:.01em}
@@ -261,7 +263,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 .mrow{display:flex;gap:6px;margin-bottom:4px}
 .tr{display:flex;flex-direction:column;gap:4px;margin-top:2px;padding-left:10px;border-left:2px solid var(--line)}
 .tr-r{display:flex;gap:6px;align-items:flex-start}
-.lg{flex:none;width:24px;padding-top:6px;font-size:11px;font-weight:700;color:var(--tx3)}
+.lg{flex:none;width:38px;padding-top:6px;font-size:11px;font-weight:700;color:var(--tx3)}
 .kv{display:flex;flex-wrap:wrap;gap:8px 28px}
 .kv div{display:flex;flex-direction:column;gap:1px}
 .kv span{font-size:11.5px;color:var(--tx3);font-weight:600}
@@ -295,6 +297,8 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 .ptitle h2{margin:0;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
 .ptitle .sub{font-size:13px;color:var(--tx2)}
 .pside{font-size:12.5px;color:var(--tx2);text-align:center}
+.pctl{display:flex;gap:8px}
+.pctl .seg{flex:1}
 .seg-full{display:flex}
 .seg-full button{flex:1}
 .pimg{position:relative;container-type:size;flex:none;align-self:center;width:min(100%,calc(36vh * 63 / 88));aspect-ratio:63/88;background:var(--bs-body-bg-secondary);border-radius:calc(var(--bs-border-radius) * 2);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 .5rem 1rem rgba(0,0,0,.5)}
@@ -521,8 +525,8 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 'use strict';
 
 /* ---------- Constants ---------- */
-const LANGS = ['fr', 'de', 'zh', 'es'];
-const LANG_NAMES = { en: 'English', fr: 'French', de: 'German', zh: 'Chinese', es: 'Spanish' };
+const LANGS = ['fr', 'es', 'zh', 'de', 'pt-BR'];
+const LANG_NAMES = { en: 'English', fr: 'French', es: 'Spanish', zh: 'Chinese', de: 'German', 'pt-BR': 'Portuguese (Brazil)' };
 const BUILTIN = ['id', 'face', 'name', 'type', 'cost', 'isHorizontal', 'isToken', 'tokens', '_legal'];
 const SYSTEM_KEYS = ['aliasOf'];
 const FTYPES = { string: 'String', number: 'Number', boolean: 'Boolean', array: 'String array', json: 'JSON' };
@@ -693,11 +697,14 @@ function applyTpl(tpl, id, c) {
   });
   return ok ? out : '';
 }
+const imgEntries = v => typeof v === 'string' ? [['en', v]] : isTr(v) ? Object.entries(v) : [];
+const imgOf = (v, lang = 'en') => typeof v === 'string' ? v.trim() : isTr(v) ? (v[lang] || v.en || '').trim() : '';
 function swapIdInImages(c, a, b) {
   for (const f of [frontOf(c), backOf(c)]) {
-    if (!f || typeof f.image !== 'string') continue;
-    if (f.image.includes(a)) f.image = replaceLast(f.image, a, b);
-    else if (f.image.includes(a.toLowerCase())) f.image = replaceLast(f.image, a.toLowerCase(), b.toLowerCase());
+    if (!f) continue;
+    const sw = u => u.includes(a) ? replaceLast(u, a, b) : u.includes(a.toLowerCase()) ? replaceLast(u, a.toLowerCase(), b.toLowerCase()) : u;
+    if (typeof f.image === 'string') f.image = sw(f.image);
+    else if (isTr(f.image)) for (const k of Object.keys(f.image)) f.image[k] = sw(f.image[k]);
   }
 }
 function nextId(base) {
@@ -770,7 +777,7 @@ const typeOpts = cur => Object.entries(FTYPES).map(([k, l]) => `<option value="$
 /* ---------- State ---------- */
 let S = null;
 let V = { issues: new Map(), byRule: new Map(), stats: new Map(), counts: { error: 0, warn: 0, info: 0 }, worst: new Map(), names: new Map(), variants: new Map(), codes: new Set(), cov: new Map(), maxLen: new Map(), problemCards: 0 };
-const U = { tab: 'cards', sel: null, q: '', flt: 'all', sort: { k: 'order', d: 1 }, mode: 'list', side: 'front', lw: null, rawDirty: false, rawFor: null, checked: new Set(), unlink: new Set(), ids: [], lastIdx: 0, anchor: null };
+const U = { tab: 'cards', sel: null, q: '', flt: 'all', sort: { k: 'order', d: 1 }, mode: 'list', side: 'front', plang: 'en', lw: null, rawDirty: false, rawFor: null, checked: new Set(), unlink: new Set(), ids: [], lastIdx: 0, anchor: null };
 const H = { undo: [], redo: [], block: false };
 const broken = new Set();
 const IMG = { running: false, done: 0, total: 0, bad: 0, last: null };
@@ -929,6 +936,7 @@ function scanData(cards) {
     for (const f of [frontOf(c), backOf(c)]) {
       if (!f) continue;
       scanTr(f.name);
+      scanTr(f.image);
       if ((typeof f.cost === 'string' && !NUM.test(f.cost.trim())) || f._mana) adv = true;
     }
     for (const v of Object.values(c)) scanTr(v);
@@ -940,8 +948,8 @@ function detectTemplate(cards, order) {
   const cnt = new Map();
   let n = 0;
   for (const id of order) {
-    const img = frontOf(cards.get(id))?.image;
-    if (typeof img !== 'string' || !img) continue;
+    const img = imgOf(frontOf(cards.get(id))?.image);
+    if (!img) continue;
     n++;
     let i = img.lastIndexOf(id), ph = '{id}';
     if (i < 0) { i = img.lastIndexOf(id.toLowerCase()); ph = '{id_lower}'; }
@@ -1190,12 +1198,17 @@ function validate() {
         if (!Array.isArray(f._mana)) add(id, 'mana-format', `${L} _mana must be an array`, P + '_mana');
         else f._mana.forEach((m, i) => { if (!validManaAbility(m)) add(id, 'mana-format', `${L} _mana #${i + 1} ${JSON.stringify(m)} is not valid`, P + '_mana'); });
       }
-      if (typeof f.image === 'string' && f.image) {
-        const u = f.image.trim();
-        if (!/^(https?:)?\/\//i.test(u) && !u.startsWith('data:')) add(id, 'image-url', L + ' image is not an absolute URL', P + 'image');
-        if (broken.has(f.image)) add(id, 'image-broken', L + ' image failed to load', P + 'image');
-        if (side === 'front' && ck.dupImages) { let g = imgs.get(u); if (!g) imgs.set(u, g = []); g.push(id); }
-      } else if (f.image !== undefined && f.image !== '' && typeof f.image !== 'string') add(id, 'image-url', L + ' image is not a string', P + 'image');
+      if (f.image !== undefined && f.image !== '' && typeof f.image !== 'string' && !isTr(f.image)) add(id, 'image-url', L + ' image is not a URL or an object of URLs per language', P + 'image');
+      else {
+        for (const [lg, raw] of imgEntries(f.image)) {
+          const u = raw.trim(), tag = lg === 'en' ? '' : ` (${lg.toUpperCase()})`;
+          if (!u) continue;
+          if (!/^(https?:)?\/\//i.test(u) && !u.startsWith('data:')) add(id, 'image-url', `${L} image${tag} is not an absolute URL`, P + 'image');
+          if (broken.has(u) || broken.has(raw)) add(id, 'image-broken', `${L} image${tag} failed to load`, P + 'image');
+        }
+        const en = imgOf(f.image);
+        if (en && side === 'front' && ck.dupImages) { let g = imgs.get(en); if (!g) imgs.set(en, g = []); g.push(id); }
+      }
       if (f.isHorizontal !== undefined && typeof f.isHorizontal !== 'boolean') add(id, 'bool-format', `${L} isHorizontal is ${JSON.stringify(f.isHorizontal)}`, P + 'isHorizontal');
       wsChk(f.name, L + ' name', P + 'name');
       wsChk(f.type, L + ' type', P + 'type');
@@ -1322,7 +1335,7 @@ function trimCard(c) {
   for (const o of [c, frontOf(c), backOf(c)]) {
     if (!o) continue;
     for (const k of ['name', 'type']) if (o[k] !== undefined) o[k] = tr(o[k]);
-    if (o !== c && typeof o.image === 'string') o.image = o.image.trim();
+    if (o !== c && (typeof o.image === 'string' || isTr(o.image))) o.image = tr(o.image);
   }
   for (const fd of S.fields) {
     const v = c[fd.key];
@@ -1349,7 +1362,7 @@ const FIX = {
   'root-desync': { label: 'Copy from front face', run: c => syncRoot(c) },
   'type-translated': { label: 'Keep the English value', run: c => { for (const o of [c, frontOf(c), backOf(c)]) if (o && isObj(o.type)) o.type = typeof o.type.en === 'string' ? o.type.en : ''; } },
   'root-image': { label: 'Move to face.front', run: c => { const f = ensureFront(c); if (isEmpty(f.image)) f.image = c.image; delete c.image; } },
-  'front-image': { label: 'Fill from template', when: () => !!S.settings.imageTemplate, run: (c, id) => { const f = ensureFront(c); if (isEmpty(f.image)) { const u = applyTpl(S.settings.imageTemplate, id, c); if (u) f.image = u; } } },
+  'front-image': { label: 'Fill from template', when: () => !!S.settings.imageTemplate, run: (c, id) => { const f = ensureFront(c); if (isEmpty(f.image)) { const u = applyTpl(S.settings.imageTemplate, id, c); if (u) { if (isTr(f.image)) f.image.en = u; else f.image = u; } } } },
   'cost-numtext': { label: 'Convert to number', run: c => { for (const f of [frontOf(c), backOf(c)]) if (f && typeof f.cost === 'string' && NUM.test(f.cost.trim())) f.cost = +f.cost.trim(); } },
   'whitespace': { label: 'Trim spaces', run: c => trimCard(c) },
   'case-variant': { label: 'Use the most common spelling', run: c => fixVariants(c) },
@@ -1703,7 +1716,7 @@ function queryVals(o, id, f) {
   if (f === 'name') return [o.name, fr.name, bk.name].flatMap(all).map(lc);
   if (f === 'type') return [o.type, fr.type, bk.type].filter(x => typeof x === 'string').map(x => lc(x.trim()));
   if (f === 'cost') return [o.cost, fr.cost].filter(x => x !== undefined).map(x => lc(String(x)));
-  if (f === 'image') return [lc(String(fr.image ?? ''))];
+  if (f === 'image') return imgEntries(fr.image).map(([, u]) => lc(u));
   const fd = S.fields.find(x => lc(x.key) === f);
   if (!fd) return null;
   const v = o[fd.key];
@@ -1800,7 +1813,7 @@ function thumb(img, cls) {
 }
 function rowHtml(id, i) {
   const c = S.cards.get(id), o = isObj(c) ? c : {}, f = frontOf(o) || {};
-  const img = typeof f.image === 'string' ? f.image.trim() : '';
+  const img = imgOf(f.image);
   const w = V.worst.get(id), n = V.issues.get(id)?.length || 0;
   const name = tv(o.name ?? f.name), type = tv(f.type ?? o.type), cost = o.cost ?? f.cost;
   const plan = VL.plan || listPlan(listWidth());
@@ -1817,7 +1830,7 @@ function gridGeo(sc) {
 }
 function cellHtml(id, i, g) {
   const c = S.cards.get(id), o = isObj(c) ? c : {}, f = frontOf(o) || {};
-  const img = typeof f.image === 'string' ? f.image.trim() : '';
+  const img = imgOf(f.image);
   const w = V.worst.get(id), n = V.issues.get(id)?.length || 0;
   const x = GRID.pad + (i % g.cols) * (g.cw + GRID.gx), y = GRID.pad + Math.floor(i / g.cols) * g.rh;
   const name = tv(o.name ?? f.name), nw = isNew(id), chk = U.checked.has(id);
@@ -2026,9 +2039,11 @@ function numCtl(p, label, v, key, req) {
   return `<div class="fld" data-fp="${esc(p)}"><label>${label}${req ? REQ : ''}</label><input class="inp" data-k="num" data-p="${esc(p)}" value="${esc(v ?? '')}" inputmode="decimal" autocomplete="off">${key ? chipsFor(key, p, v, 'num') : ''}</div>`;
 }
 function imgCtl(p, v, id, c) {
-  if (v !== undefined && typeof v !== 'string') return jsonCtl(p, 'Image URL' + REQ, v, 'Unexpected value. The image is a URL string.');
-  const t = p === 'front.image' ? applyTpl(S.settings.imageTemplate, id, c) : '';
-  return `<div class="fld wide" data-fp="${esc(p)}"><label>Image URL${REQ}</label><div class="irow"><input class="inp mono" data-k="img" data-p="${esc(p)}" value="${esc(v ?? '')}" placeholder="https://…/card.webp" autocomplete="off" spellcheck="false">${t && t !== v ? `<button type="button" class="btn btn-sec" data-act="img-tpl" data-p="${esc(p)}" title="${esc(t)}">Use template</button>` : ''}</div></div>`;
+  if (v !== undefined && typeof v !== 'string' && !isTr(v)) return jsonCtl(p, 'Image URL' + REQ, v, 'Unexpected value. The image is a URL, or an object of URLs per language with an "en" key.');
+  const en = imgOf(v), t = p === 'front.image' ? applyTpl(S.settings.imageTemplate, id, c) : '';
+  const langs = trLangsFor(v);
+  const rows = langs.length ? `<div class="tr">${langs.map(l => `<div class="tr-r"><span class="lg">${l.toUpperCase()}</span><input class="inp inp-sm mono" data-k="trimg" data-lang="${l}" data-p="${esc(p)}" value="${esc(isTr(v) ? v[l] ?? '' : '')}" placeholder="Same as English" autocomplete="off" spellcheck="false"></div>`).join('')}</div>` : '';
+  return `<div class="fld wide" data-fp="${esc(p)}"><label>Image URL${REQ}</label><div class="irow"><input class="inp mono" data-k="trimg" data-lang="en" data-p="${esc(p)}" value="${esc(en)}" placeholder="https://…/card.webp" autocomplete="off" spellcheck="false">${t && t !== en ? `<button type="button" class="btn btn-sec" data-act="img-tpl" data-p="${esc(p)}" title="${esc(t)}">Use template</button>` : ''}</div>${rows}</div>`;
 }
 function manaCtl(p, v) {
   if (!S.settings.advancedMana && v === undefined) return '';
@@ -2119,12 +2134,14 @@ function previewHtml(c) {
   const fr = frontOf(c) || {}, bk = backOf(c);
   const side = bk && U.side === 'back' ? 'back' : 'front';
   const f = side === 'back' ? bk : fr;
-  const img = typeof f.image === 'string' ? f.image.trim() : '';
+  const imgLangs = isTr(f.image) ? ['en', ...LANGS.filter(l => f.image[l])] : [];
+  const pl = imgLangs.includes(U.plang) ? U.plang : 'en';
+  const img = imgOf(f.image, pl);
   const name = tv(fr.name ?? c.name), mv = manaValue(fr.cost);
   const cost = fr.cost !== undefined ? 'cost ' + esc(fmtVal(fr.cost)) + (typeof fr.cost === 'string' && !NUM.test(fr.cost) && typeof mv === 'number' ? ` (${mv})` : '') : '';
   const sub = [esc(tv(fr.type)), cost, c.isToken === true ? 'Token' : '', bk ? 'Dual-faced' : ''].filter(Boolean).join(' · ');
   return `<div class="ptitle"><h2>${name ? esc(name) : '<span class="muted">Unnamed card</span>'}</h2>${sub ? `<div class="sub">${sub}</div>` : ''}</div>
-    ${bk ? `<div class="seg seg-full"><button type="button" data-act="side" data-v="front" class="${side === 'front' ? 'on' : ''}">Front</button><button type="button" data-act="side" data-v="back" class="${side === 'back' ? 'on' : ''}">Back</button></div>` : ''}
+    ${bk || imgLangs.length > 1 ? `<div class="pctl">${bk ? `<div class="seg seg-full"><button type="button" data-act="side" data-v="front" class="${side === 'front' ? 'on' : ''}">Front</button><button type="button" data-act="side" data-v="back" class="${side === 'back' ? 'on' : ''}">Back</button></div>` : ''}${imgLangs.length > 1 ? `<div class="seg seg-full" title="Image language">${imgLangs.map(l => `<button type="button" data-act="plang" data-v="${l}" class="${pl === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div>` : ''}</div>` : ''}
     <div class="pimg${f.isHorizontal === true ? ' hz' : ''}${img ? ' zoomable' : ''}"${img ? ' data-act="zoom"' : ''}>${img ? `<img data-src="${esc(img)}" src="${esc(img)}" alt=""><div class="noimg fail">Image failed to load</div><button type="button" class="zbtn" data-act="zoom" title="Zoom" aria-label="Zoom on the image">${ICON_ZOOM}</button>` : '<div class="noimg">No image</div>'}</div>
     ${side === 'back' ? `<div class="pside">Back: <b>${esc(tv(bk.name)) || 'Unnamed'}</b>${tv(bk.type) ? ' · ' + esc(tv(bk.type)) : ''}</div>` : ''}`;
 }
@@ -2169,7 +2186,7 @@ function openZoom() {
   if (!isObj(c)) return;
   const bk = backOf(c), side = bk && U.side === 'back' ? 'back' : 'front';
   const f = (side === 'back' ? bk : frontOf(c)) || {};
-  const img = typeof f.image === 'string' ? f.image.trim() : '';
+  const img = imgOf(f.image, isTr(f.image) && f.image[U.plang] ? U.plang : 'en');
   if (!img) return;
   const z = $('#zoom');
   document.activeElement?.blur();
@@ -2234,7 +2251,7 @@ function edInput(t) {
     case 'str': setVal(id, p, t.value === '' ? undefined : t.value); syncChips(t); break;
     case 'num': setVal(id, p, numOrStr(t.value)); syncChips(t); break;
     case 'cost': { setVal(id, p, numOrStr(t.value)); syncChips(t); const h = t.parentElement.querySelector('[data-mv]'); if (h) h.textContent = manaHint(t.value); prevDeb(); break; }
-    case 'img': setVal(id, p, t.value.trim() === '' ? undefined : t.value.trim()); prevDeb(); break;
+    case 'trimg': setTr(id, p, t.dataset.lang, t.value.trim()); prevDeb(); break;
     case 'mana': { const cur = getP(S.cards.get(id), p); const arr = Array.isArray(cur) ? cur.slice() : []; arr[+t.dataset.i] = t.value; setVal(id, p, arr); break; }
     case 'legal-n': if (NUM.test(t.value.trim())) setLegal(id, t.dataset.code, Math.max(0, Math.floor(+t.value))); break;
     default: return;
@@ -2389,7 +2406,7 @@ function renderIssues() {
 }
 async function checkImages() {
   const urls = new Set();
-  for (const c of S.cards.values()) for (const f of [frontOf(c), backOf(c)]) { const u = f?.image; if (typeof u === 'string' && u.trim()) urls.add(u); }
+  for (const c of S.cards.values()) for (const f of [frontOf(c), backOf(c)]) for (const [, u] of imgEntries(f?.image)) if (u.trim()) urls.add(u.trim());
   const list = [...urls];
   Object.assign(IMG, { running: true, done: 0, total: list.length, bad: 0 });
   const prog = () => { const el = $('#imgchk'); if (el) el.innerHTML = imgCheckHtml(); };
@@ -2874,7 +2891,8 @@ const ACT = {
     setVal(U.sel, p, arr.length ? arr : undefined);
     renderEditor();
   },
-  'img-tpl': b => { setVal(U.sel, b.dataset.p, applyTpl(S.settings.imageTemplate, U.sel, S.cards.get(U.sel)) || undefined); renderEditor(); },
+  'img-tpl': b => { const u = applyTpl(S.settings.imageTemplate, U.sel, S.cards.get(U.sel)); if (!u) return; setTr(U.sel, b.dataset.p, 'en', u); renderEditor(); },
+  'plang': b => { U.plang = b.dataset.v; $('#e-prev').innerHTML = previewHtml(S.cards.get(U.sel)); },
   'side': b => { U.side = b.dataset.v; $('#e-prev').innerHTML = previewHtml(S.cards.get(U.sel)); },
   'raw-apply': () => {
     let v;
