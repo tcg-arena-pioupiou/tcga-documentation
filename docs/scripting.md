@@ -100,6 +100,8 @@ Use `"type": "loop"` to render one node per item of an array from `game`:
 
 Inside `template`, `item` refers to the current element, and `[index]` can be used to change a value at the item index.
 
+`iterable` should be a path to an array (`game.data.X.list`, `game.data.X.list.slice(0, 2)`). If it uses an operator such as `??`, `||` or a ternary, wrap it in parentheses: `(game.data.X.list ?? [])`.
+
 #### Running scripts with `onClick` / `onChange`
 
 `onClick` (on any node type) and `onChange` (on `input-number`) take a string of Javascript, run through the same sandbox as your `.js` files. They have access to `game`, `cards`, `functions`, and a few extra values tied to the interaction itself:
@@ -261,6 +263,12 @@ Applies the same set of property changes to several cards at once. Prefer this o
 
 ```js
 await functions.updateCards(cards.Allies, { isTapped: false })
+```
+
+If you want to change the counters of a card, you can do it the same way with two counter objects: `{ "value": N }` activates one and `{}` disables it.
+
+```js
+await functions.updateCards([card], { counters: [{ value: 3 }, {}] })
 ```
 
 ---

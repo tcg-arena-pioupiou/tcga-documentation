@@ -95,6 +95,13 @@ Six panels cover the rest of the configuration, each focused on one specific par
   <a class="mini-card" href="/scripting"><span class="dot dot-main"></span><strong>Scripting</strong><br>Optional: custom behavior through .js files.</a>
 </div>
 
+## Tools {#tools}
+
+Two editors to help you build your files in your browser:
+
+- <a href="/tools/cards/" target="_blank">Card List Editor</a>: create and edit a card list by hand.
+- <a href="/tools/game/" target="_blank">Game File Editor</a>: create and edit your `game.json`.
+
 <style>
 .card-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin:20px 0 40px; }
 .mini-card{

@@ -11,6 +11,10 @@ next:
 
 <div class="panel-banner panel-content"><span class="dot"></span> Card & deck files panel</div>
 
+::: tip Editing a card list by hand
+The <a href="/tools/cards/" target="_blank">Card List Editor</a> lets you create and edit a card list by hand, in your browser.
+:::
+
 `cards.json` (pointed to by `cards.dataUrl`) is **not written by hand** (recommended). You generate it from whatever source already holds your card data (a spreadsheet export, a CMS, an API...). `decks.json` (pointed to by `defaultRessources.decksUrl`) is the opposite. You build each deck yourself in the app's deck builder, the same way a player would.
 
 ## Card file {#card-file}

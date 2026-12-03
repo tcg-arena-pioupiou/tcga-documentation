@@ -164,6 +164,20 @@
         "required": false,
         "description": "An array of card types or custom categories to which specific rules apply (e.g. exactly 1 to 2 Leader cards).",
         "example": "[\n  {\n    \"category\": \"Leader\",\n    \"min\": 1,\n    \"max\": 2\n  }\n]"
+      },
+      {
+        "name": "categories[].ignoreTotalCount",
+        "type": "boolean",
+        "required": false,
+        "description": "If true, the cards of this category don't count in the deck's total.",
+        "example": "{\n  \"category\": \"Side quest\",\n  \"ignoreTotalCount\": true\n}"
+      },
+      {
+        "name": "categories[].maxPerCard",
+        "type": "number",
+        "required": false,
+        "description": "Maximum copies of a single card for this category. It overrides general.maxPerCard for the category.",
+        "example": "{\n  \"category\": \"Sideboard\",\n  \"maxPerCard\": 100\n}"
       }
     ]
   },
@@ -206,6 +220,13 @@
         "required": false,
         "description": "Name of a section. When the deck runs empty, it is refilled from this section.",
         "example": "\"Cycle\""
+      },
+      {
+        "name": "extends",
+        "type": "string",
+        "required": false,
+        "description": "Name of another gameplay block of the same file. This format starts from that block and only writes what changes, see Extending another format below.",
+        "example": "\"Classic\""
       }
     ]
   },
@@ -1202,8 +1223,8 @@
       {
         "name": "counters",
         "type": "array",
-        "description": "Per-card counters, always two even when empty.",
-        "example": "[{}, { \"value\": 3 }]"
+        "description": "Per-card counters: an array of exactly 2 counter objects, always two. An active counter is { \"value\": N }, change its value by editing value. A disabled counter is {}.",
+        "example": "[{ \"value\": 3 }, {}]"
       }
     ]
   },
@@ -1223,6 +1244,18 @@
         "type": "boolean",
         "description": "True if the current player is the host of the match.",
         "example": "true"
+      },
+      {
+        "name": "playerId",
+        "type": "string",
+        "description": "Id of the local player, for example to compare it to card.owner and know if a card is theirs.",
+        "example": "game.playerId === card.owner"
+      },
+      {
+        "name": "pseudo",
+        "type": "string",
+        "description": "Username of the local player, available from the start of the match. The usernames of the other players are retrieved in opponentGame.",
+        "example": "game.pseudo"
       },
       {
         "name": "turn.totalPlayers",

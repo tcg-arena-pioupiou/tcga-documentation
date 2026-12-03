@@ -34,6 +34,62 @@ Everything under `gameplay.<format>` except `sections` (its own panel, see [Sect
 "countersStartingValues": [20]
 ```
 
+### Extending another format {#gameplay-extends}
+
+A format that is close to another one doesn't have to repeat everything. `extends` takes the name of another block of `gameplay` in the same file, and the format only writes what changes.
+
+```json
+"Duel": {
+  "extends": "Classic",
+  "newTurn": { "drawOnStart": false },
+  "countersStartingValues": [20, 0]
+}
+```
+
+Everything else (layout, sections, mulligan, events) comes from `Classic`. `newTurn` is merged, so the `drawPerTurn` of `Classic` is kept and only `drawOnStart` is replaced.
+
+**How blocks are resolved**
+
+- The parent is resolved first, so chains work: C extends B, B extends A.
+- The child is then merged on top of it, and the `extends` key is removed from the result.
+- A loop (A extends B extends A) raises the error "Circular extends". A parent that doesn't exist raises "Unknown format".
+
+**Default merge rules**
+
+- Object and object: merged key by key, recursively. The keys the child doesn't write are kept from the parent.
+- Any other value replaces the parent's: string, number, boolean, null, and arrays. Arrays are never merged by default, so `"countersStartingValues": [20, 0]` replaces the parent's array entirely.
+- For `sections.layout`, writing `content` replaces the whole layout. The other keys of the parent's `layout` object (`style`, `direction`...) are kept if the child doesn't write them.
+- For `sectionsDict`, every entry of the parent is kept. An entry written in the child is merged field by field with the parent's.
+
+**Operators**
+
+To change how a value is merged, write an object containing one of these keys instead of the value.
+
+| Operator | Effect |
+|---|---|
+| `{ "$replace": value }` | Sets `value` as is, without merging. Use it to replace a whole object, such as a `sectionsDict` entry or an `events` object. |
+| `{ "$remove": true }` | Removes this key from the result, such as a section of `sectionsDict` or `teams`. |
+| `{ "$append": [...] }` | Adds elements at the end of the parent's array. |
+| `{ "$prepend": [...] }` | Adds elements at the start of the parent's array. It can be combined with `$append`. |
+| `{ "$mergeItems": { "2": { ... } } }` | Changes elements of an array by index, starting at 0. Each patch is merged with the same rules. |
+
+An operator object is only read for its operator, the other keys next to it are ignored. The priority is `$replace`, then `$remove`, then `$append` and `$prepend`, then `$mergeItems`.
+
+```json
+"Variant": {
+  "extends": "Classic",
+  "teams": { "$remove": true },
+  "sections": {
+    "sectionsDict": {
+      "Temporary": { "$remove": true },
+      "Creatures": { "events": { "$replace": { "onCardsEnter": "await myOtherScript(transitionCards)" } } }
+    },
+    "autoPlayFromHand": { "Token": "Creatures" }
+  },
+  "draggableTokens": { "$append": [{ "id": "Poison", "name": "Poison", "image": "https://example.com/poison.png" }] }
+}
+```
+
 ## Mulligan {#gameplay-mulligan}
 
 <FieldGroup id="gameplay-mulligan" />
