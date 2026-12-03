@@ -133,8 +133,10 @@ input[type=number]::-webkit-inner-spin-button{opacity:.4}
 
 #shell{display:grid;grid-template-rows:52px minmax(0,1fr) 28px;height:100%}
 .top{display:flex;align-items:center;gap:18px;padding:0 12px 0 16px;background:var(--bs-body-bg-secondary);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap;padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;flex:none}
-.brand:hover .brand-name{color:var(--main-color-hover)}
+.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap;padding:6px 10px;margin-left:-10px;background:none;border:0;border-radius:var(--r);color:inherit;font:inherit;cursor:pointer;transition:background-color .12s;flex:none}
+.brand:hover{background:var(--bs-body-bg)}
+.brand:hover>span{color:#fff}
+.brand:active{background:rgba(var(--main-color-rgb),.18)}
 .brand:focus-visible{outline:2px solid var(--main-color);outline-offset:3px;border-radius:var(--r2)}
 .brand>span{color:var(--tx2);font-weight:600}
 .brand-name{color:var(--main-color);font-weight:800;font-size:17px;letter-spacing:.01em}
@@ -189,6 +191,7 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .fld.wide{grid-column:1/-1}
 .fld>label{font-size:12px;color:var(--tx2);font-weight:600;display:flex;gap:6px;align-items:baseline}
 .fld>.seg{align-self:flex-start}
+.fld>label.chk{flex-wrap:nowrap;align-items:center}
 .ty{overflow-wrap:anywhere}
 .fld>label{flex-wrap:wrap}
 .fld>label .ty{color:var(--tx3);font-weight:500;font-size:11.5px;font-family:var(--mono)}
@@ -284,6 +287,8 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 /* JSON panel */
 .jdock{flex:none;display:flex;flex-direction:column;min-height:0;background:#14161d;border-left:1px solid var(--line)}
 .work.dock-bottom .jdock{border-left:0;border-top:1px solid var(--line)}
+.work:not(.dock-bottom)>.jdock{min-width:280px;max-width:calc(100% - 360px)}
+.work.dock-bottom>.jdock{min-height:140px;max-height:calc(100% - 200px)}
 .jp{display:flex;flex-direction:column;height:100%;min-height:0;background:#14161d}
 .jp-h{display:flex;align-items:center;gap:6px;height:40px;padding:0 6px 0 12px;border-bottom:1px solid var(--line);background:var(--bs-body-bg-secondary);flex:none}
 .jp-h b{font-size:13px;flex:none}
@@ -292,11 +297,11 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .jp-h select{width:auto;flex:none}
 .jp-path{color:var(--tx3);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jp-body{position:relative;flex:1;min-height:0;display:flex;font:12px/18px var(--mono);tab-size:4}
-.jp-gut{flex:none;width:52px;margin:0;padding:8px 8px 8px 0;text-align:right;color:#4b5060;overflow:hidden;background:#14161d;border-right:1px solid var(--line);font:inherit;user-select:none;white-space:pre}
+.jp-gut{position:relative;flex:none;width:52px;overflow:hidden;background:#14161d;border-right:1px solid var(--line);user-select:none}
+.jp-gn{position:absolute;left:0;right:0;top:0;margin:0;padding:8px 8px 0 0;text-align:right;color:#4b5060;font:inherit;white-space:pre;will-change:transform}
 .jp-code{position:relative;flex:1;min-width:0;overflow:hidden}
-.jp-pre,.jp-ta{position:absolute;inset:0;margin:0;padding:8px 12px;font:inherit;white-space:pre;tab-size:4;border:0;letter-spacing:0}
-.jp-pre{overflow:hidden;color:#c9cdd8;pointer-events:none}
-.jp-ta{display:block;width:100%;height:100%;resize:none;overflow:auto;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;outline:none}
+.jp-pre{position:absolute;left:0;top:0;min-width:100%;margin:0;padding:8px 12px 0;font:inherit;white-space:pre;tab-size:4;letter-spacing:0;color:#c9cdd8;pointer-events:none;will-change:transform}
+.jp-ta{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:8px 12px;font:inherit;white-space:pre;tab-size:4;letter-spacing:0;border:0;resize:none;overflow:auto;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;outline:none}
 .jp-ta::selection{background:rgba(96,165,250,.35)}
 .jp-bands{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .jp-bi{position:absolute;left:0;right:0;top:0}
@@ -314,26 +319,38 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .popbody #jp-pop{height:100%}
 
 /* Sections builder */
-.bld{flex:1;min-height:0;display:grid;grid-template-columns:270px minmax(0,1fr) 330px}
-.bcol{min-height:0;overflow:auto;background:var(--bs-body-bg-secondary)}
-.bleft{border-right:1px solid var(--line)}
-.bright{border-left:1px solid var(--line)}
-.bpane{padding:12px 14px;border-bottom:1px solid var(--line)}
-.bpane-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.bpane-h .muted{margin-left:auto}
+.bnote{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 16px;border-bottom:1px solid var(--line);background:rgba(96,165,250,.07);font-size:12.5px;color:var(--tx2)}
+.bnote b{color:var(--tx)}
+.pnote{padding:10px 14px;margin-bottom:12px;border-radius:var(--r);background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.25);font-size:13px;color:var(--tx2)}
+.pnote b{color:var(--tx)}
+.bld{flex:1;min-height:0;display:grid;gap:1px;background:var(--line);
+  grid-template-columns:minmax(250px,300px) minmax(0,1fr) minmax(300px,360px);
+  grid-template-rows:fit-content(42%) minmax(0,1fr);
+  grid-template-areas:"lib center insp" "tree center insp"}
+.b-center{grid-area:center;display:flex;flex-direction:column;min-height:0;min-width:0;background:#111319}
+.b-lib{grid-area:lib}
+.b-tree{grid-area:tree}
+.b-insp{grid-area:insp}
+.bpane{min-height:0;min-width:0;overflow:auto;background:var(--bs-body-bg-secondary)}
+.bpane-h{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;background:var(--bs-body-bg-secondary)}
+.bpane-h .muted,.bpane-h .seg{margin-left:auto}
+.bpane-h.static{position:static;border-top:1px solid var(--line)}
+.bpane-b{padding:0 14px 12px}
 .bempty{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px}
 .lib{display:flex;flex-direction:column;gap:2px}
-.lib-row{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:var(--r);cursor:grab;border:1px solid transparent;min-height:32px}
+.lib-row{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:var(--r);cursor:pointer;border:1px solid transparent;min-height:32px}
+.lib-row[draggable=true]{cursor:grab}
 .lib-row:hover{background:var(--bs-body-bg)}
 .lib-row.sel{background:rgba(var(--main-color-rgb),.16);box-shadow:inset 3px 0 0 var(--main-color)}
-.lib-row.missing{cursor:pointer}
-.sw{width:12px;height:12px;border-radius:2px;background:hsl(var(--h) 65% 58%);flex:none}
+.sw{width:9px;height:12px;border:1.5px solid var(--tx3);border-radius:2px;flex:none}
+.sw.bad{border-color:var(--err)}
+.lib-row.sel .sw,.tn-row.sel .sw{border-color:var(--main-color)}
 .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .icon-btn{width:24px;height:24px;display:inline-grid;place-items:center;border:0;background:var(--bs-body-bg);border-radius:var(--r2);cursor:pointer;padding:0;font-size:12px;line-height:1;flex:none;color:rgba(255,255,255,.8)}
 .icon-btn:hover{background:var(--main-color);color:#fff}
-.szctl{display:flex;align-items:center;gap:6px;margin:8px 0}
+.szctl{display:flex;align-items:center;gap:6px;margin:0 0 8px}
 .szctl .inp{width:76px}
-.tree{font-size:13px;min-height:80px;border-radius:var(--r);margin-top:8px}
+.tree{font-size:13px;min-height:80px;border-radius:var(--r)}
 .tree.drop-inside{outline:1px dashed var(--main-color);outline-offset:2px}
 .tn-row{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:var(--r2);cursor:pointer;border:1px solid transparent;min-height:30px}
 .tn-row:hover{background:var(--bs-body-bg)}
@@ -345,15 +362,14 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .tn-row.drop-inside,.tn-empty.drop-inside{background:rgba(var(--main-color-rgb),.12);border:1px dashed var(--main-color)}
 .tn-kids{margin-left:11px;padding-left:8px;border-left:1px solid var(--line)}
 .tn-empty{font-size:12px;color:var(--tx3);padding:5px 8px;border:1px dashed var(--line2);border-radius:var(--r2);margin:2px 0}
-.ico{width:14px;height:14px;flex:none;border:1.5px solid var(--pip-object);border-radius:2px;display:grid;gap:1.5px;padding:1.5px}
+.ico{width:14px;height:14px;flex:none;border:1.5px solid var(--tx3);border-radius:2px;display:grid;gap:1.5px;padding:1.5px}
 .ico.row{grid-template-columns:repeat(3,1fr)}
 .ico.column{grid-template-rows:repeat(3,1fr)}
-.ico i{background:var(--pip-object);border-radius:1px}
+.ico i{background:var(--tx3);border-radius:1px}
 .tn-row .acts{display:none;gap:2px;margin-left:4px}
 .tn-row:hover .acts,.tn-row.sel .acts{display:flex}
 .missing-name{color:var(--err-tx)}
-.bcenter{display:flex;flex-direction:column;min-height:0;min-width:0;background:#111319}
-.ptools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--app-bg)}
+.ptools{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--app-bg)}
 .ptools .inp{width:auto}
 .ptools .chk,.ptools label{font-size:12.5px;color:var(--tx2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .opts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -361,13 +377,17 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .budget{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--tx3);white-space:nowrap}
 .budget b{color:var(--tx);font-weight:600}
 .budget b.over{color:var(--err-tx)}
-.stage{flex:1;min-height:0;display:grid;place-items:center;padding:14px;overflow:hidden}
-.screen-wrap{position:relative;box-shadow:0 14px 50px rgba(0,0,0,.6);border-radius:4px;overflow:hidden;outline:1px solid var(--line)}
+.stage{flex:1;min-height:0;display:grid;place-items:center;padding:12px;overflow:hidden}
+.screen-wrap{position:relative;border-radius:4px;overflow:hidden;outline:1px solid var(--line)}
 .legend{padding:0 14px 10px;font-size:12px;color:var(--tx3);text-align:center}
 .blk{padding:12px 14px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .blk-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .blk-h h3{display:flex;align-items:center;gap:8px}
 .blk .grid2{gap:10px}
+.kvl{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
+.kvr{display:flex;gap:10px}
+.kvr span{flex:none;width:120px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis}
+.kvr b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty-insp{padding:22px 14px;color:var(--tx2);font-size:13px}
 .empty-insp b{color:var(--tx)}
 .chk-list{display:flex;flex-direction:column}
@@ -376,19 +396,20 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .chk-list .iss:hover{color:#fff}
 
 .views{container-type:inline-size}
-@container (max-width:1180px){
-  .bld{grid-template-columns:230px minmax(0,1fr) 290px}
+@container (max-width:1239px){
+  .bld{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(240px,56fr) minmax(200px,44fr);grid-template-areas:"center center center" "lib tree insp"}
+  .legend{display:none}
 }
 @container (max-width:940px){
-  .bld{grid-template-columns:230px minmax(0,1fr);overflow:auto}
-  .bright{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);max-height:42vh}
   .grid3,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@container (max-width:700px){
-  .bld{grid-template-columns:minmax(0,1fr);align-content:start}
-  .bld>.bcol{overflow:visible}
-  .bright{max-height:none}
-  .bcenter{min-height:55vh}
+@container (max-width:899px){
+  .bld{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(220px,52fr) fit-content(22%) minmax(120px,30fr);grid-template-areas:"center center" "lib insp" "tree insp"}
+}
+@container (max-width:599px){
+  .bld{display:flex;flex-direction:column;overflow:auto}
+  .bld>.bpane{flex:none;overflow:visible}
+  .b-center{flex:none;height:60vh}
 }
 @container (max-width:540px){
   .grid2,.grid3,.grid4{grid-template-columns:1fr}
@@ -414,9 +435,9 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .common-area{width:100%;flex:0 0 auto;display:flex;justify-content:center;align-items:center;padding:0 calc(.5 * var(--vh))}
 .pls{position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding:var(--vh);padding-bottom:0;padding-top:calc(2 * var(--vh) - var(--playmat-border))}
 .pls.top{padding:var(--vh);padding-top:0;padding-bottom:calc(2 * var(--vh) - var(--playmat-border))}
-.playmat{position:absolute;left:0;top:0;margin:var(--playmat-border);margin-bottom:0;height:calc(100% - var(--playmat-border));width:100%;border-radius:var(--playmat-border-radius);border-bottom-left-radius:0;border-bottom-right-radius:0;background:radial-gradient(ellipse at 30% 0%,#2d3b5e 0,#1b2236 55%,#161b2b 100%)}
+.playmat{position:absolute;left:0;top:0;margin:var(--playmat-border);margin-bottom:0;height:calc(100% - var(--playmat-border));width:100%;border-radius:var(--playmat-border-radius);border-bottom-left-radius:0;border-bottom-right-radius:0;background:#1f2534}
 .pls:last-child .playmat{width:calc(100% + 32 * var(--vh) - var(--playmat-border) * 2)}
-.pls.top .playmat{margin:var(--playmat-border);margin-top:0;border-radius:var(--playmat-border-radius);border-top-left-radius:0;border-top-right-radius:0;background:radial-gradient(ellipse at 70% 100%,#3d2c3d 0,#241c2c 55%,#1a1622 100%)}
+.pls.top .playmat{margin:var(--playmat-border);margin-top:0;border-radius:var(--playmat-border-radius);border-top-left-radius:0;border-top-right-radius:0;background:#1c2130}
 .ps-inner{position:relative;width:100%;height:100%}
 .sar{position:absolute;top:50%;left:50%;display:flex;flex-direction:column;width:calc(100 * var(--vw) - 32 * var(--vh) - 5rem);height:100%;transform-origin:center}
 .sar.v2{width:133%;height:110%;margin-top:5%}
@@ -441,17 +462,13 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .pv-cards.free{display:block}
 .cw{position:relative;flex:0 1 auto;min-width:0;min-height:0}
 .cw:last-child{flex-shrink:0}
-.card{position:absolute;left:0;top:0;border-radius:calc(.55 * var(--vh));box-shadow:0 calc(.25 * var(--vh)) calc(.8 * var(--vh)) rgba(0,0,0,.55);overflow:hidden}
-.card.face{background:linear-gradient(180deg,#e9e3d2,#d9d1bb);border:calc(.3 * var(--vh)) solid #f6f2e7}
-.card.face::before{content:"";position:absolute;left:7%;right:7%;top:7%;height:48%;background:linear-gradient(160deg,hsl(var(--h) 50% 60%),hsl(var(--h) 45% 38%));border-radius:2px}
-.card.face::after{content:"";position:absolute;left:12%;right:12%;top:64%;bottom:9%;background:repeating-linear-gradient(#bcb39a 0 calc(.2 * var(--vh)),transparent 0 calc(.85 * var(--vh)))}
-.card.face.h::before{left:6%;top:8%;bottom:8%;width:45%;height:auto;right:auto}
-.card.face.h::after{left:57%;top:14%;right:7%;bottom:14%}
-.card.back{background:var(--deck-pile-color) repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 calc(.2 * var(--vh)),transparent 0 calc(.8 * var(--vh)));border:calc(.3 * var(--vh)) solid rgba(255,255,255,.22)}
-.card.back::before{content:"";position:absolute;inset:14%;border:1px solid rgba(255,255,255,.25);border-radius:2px}
-.count{position:absolute;right:calc(-.5 * var(--vh));bottom:calc(-.2 * var(--vh));z-index:2;font:700 calc(1.4 * var(--vh))/1 var(--font);background:#0b0e13;color:#fff;padding:calc(.3 * var(--vh)) calc(.5 * var(--vh));border-radius:3px;border:1px solid rgba(255,255,255,.25)}
+.card{position:absolute;left:0;top:0;border-radius:calc(.5 * var(--vh));overflow:hidden}
+.card.face{background:#475066;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.card.back{background:var(--deck-pile-color);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.pv-hand .card{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 0 calc(.5 * var(--vh)) rgba(0,0,0,.35)}
+.count{position:absolute;right:calc(-.4 * var(--vh));bottom:calc(-.2 * var(--vh));z-index:2;font:600 calc(1.4 * var(--vh))/1 var(--font);background:rgba(0,0,0,.7);color:#fff;padding:calc(.3 * var(--vh)) calc(.5 * var(--vh));border-radius:3px}
 .pls.top .count{rotate:180deg}
-.pv-tag{position:absolute;left:0;top:0;z-index:5;font:600 calc(1.15 * var(--vh))/1 var(--font);padding:calc(.35 * var(--vh)) calc(.6 * var(--vh));background:hsl(var(--h) 55% 36% / .92);color:#fff;border-bottom-right-radius:3px;border-top-left-radius:var(--vh);pointer-events:none;white-space:nowrap}
+.pv-tag{position:absolute;left:0;top:0;z-index:5;font:500 calc(1.15 * var(--vh))/1 var(--font);padding:calc(.3 * var(--vh)) calc(.55 * var(--vh));background:rgba(0,0,0,.5);color:rgba(255,255,255,.85);border-bottom-right-radius:3px;border-top-left-radius:var(--vh);pointer-events:none;white-space:nowrap}
 .pls.top .pv-tag{rotate:180deg;transform-origin:center}
 .pv-missing{display:flex;align-items:center;justify-content:center;height:calc(8 * var(--vh));border:1px dashed #ff6b6b;background:rgba(255,107,107,.15);border-radius:var(--vh);font:600 calc(1.3 * var(--vh)) var(--font);color:#ffb3b3;width:100%}
 .pls.top .pv-missing{rotate:180deg}
@@ -530,29 +547,10 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
       <section class="view" id="v-gameplay"></section>
       <section class="view" id="v-sections">
         <div data-gpbar></div>
+        <div class="bnote" id="bnote" hidden></div>
         <div class="bempty" id="bempty" hidden></div>
         <div class="bld" id="bld">
-          <aside class="bcol bleft">
-            <div class="bpane">
-              <div class="bpane-h"><h3>Sections</h3><span class="muted small" id="lib-count"></span></div>
-              <div class="lib" id="lib"></div>
-              <form class="irow" id="new-sec" autocomplete="off" style="margin-top:8px">
-                <input class="inp inp-sm" id="new-sec-name" placeholder="New section name" spellcheck="false" aria-label="New section name">
-                <button class="btn btn-sm" type="submit">Add</button>
-              </form>
-              <p class="hint" style="margin-top:6px">Drag a section into the layout, or press + to add it to the selected row or column.</p>
-            </div>
-            <div class="bpane">
-              <div class="bpane-h"><h3>Layout</h3></div>
-              <div class="seg seg-full" id="ltabs"><button data-tree="layout">Player board</button><button data-tree="shared">Shared zone</button></div>
-              <div class="szctl" id="sz-ctl" hidden>
-                <label for="sz-h" class="small muted">Height</label><input class="inp inp-sm" type="number" id="sz-h" min="0" step="1"><span class="muted small">vh</span>
-                <span class="grow"></span><button class="btn btn-xs btn-dng" id="sz-del">Remove</button>
-              </div>
-              <div class="tree" id="tree"></div>
-            </div>
-          </aside>
-          <section class="bcenter">
+          <section class="b-center">
             <div class="ptools">
               <label>Screen <select class="inp inp-sm" id="res" aria-label="Preview resolution"></select></label>
               <label>Mode <select class="inp inp-sm" id="mode" aria-label="Player layout"><option value="1vAll">1vAll</option><option value="2v2">2v2</option></select></label>
@@ -564,13 +562,32 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
             <div class="stage" id="stage"><div class="screen-wrap" id="wrap"><div class="screen" id="screen"></div></div></div>
             <div class="legend">Click a section to edit it. Boards on top are rotated like in TCG Arena. Hand, decks, counters and chat are placeholders.</div>
           </section>
-          <aside class="bcol bright">
-            <div id="insp"></div>
-            <div class="bpane" style="border-bottom:0">
-              <div class="bpane-h"><h3>Checks</h3><span class="muted small" id="bchk-sum"></span></div>
-              <div class="chk-list" id="bchk"></div>
+          <div class="bpane b-lib">
+            <div class="bpane-h"><h3>Sections</h3><span class="muted small" id="lib-count"></span></div>
+            <div class="bpane-b">
+              <div class="lib" id="lib"></div>
+              <form class="irow" id="new-sec" autocomplete="off" style="margin-top:8px">
+                <input class="inp inp-sm" id="new-sec-name" placeholder="New section name" spellcheck="false" aria-label="New section name">
+                <button class="btn btn-sm" type="submit">Add</button>
+              </form>
+              <p class="hint" id="lib-hint" style="margin-top:6px"></p>
             </div>
-          </aside>
+          </div>
+          <div class="bpane b-tree">
+            <div class="bpane-h"><h3>Layout</h3><div class="seg" id="ltabs"><button data-tree="layout">Player board</button><button data-tree="shared">Shared zone</button></div></div>
+            <div class="bpane-b">
+              <div class="szctl" id="sz-ctl" hidden>
+                <label for="sz-h" class="small muted">Height</label><input class="inp inp-sm" type="number" id="sz-h" min="0" step="1"><span class="muted small">vh</span>
+                <span class="grow"></span><button class="btn btn-xs btn-dng" id="sz-del">Remove</button>
+              </div>
+              <div class="tree" id="tree"></div>
+            </div>
+          </div>
+          <div class="bpane b-insp">
+            <div id="insp"></div>
+            <div class="bpane-h static"><h3>Checks</h3><span class="muted small" id="bchk-sum"></span></div>
+            <div class="bpane-b"><div class="chk-list" id="bchk"></div></div>
+          </div>
         </div>
       </section>
       <section class="view" id="v-issues"></section>
@@ -673,7 +690,7 @@ function renameKey(obj, from, to){
 /* ---------- Game file reference ---------- */
 const TOP_KEYS = ['name','menuBackgroundImage','cardRotation','customHelp','translationsUrl','scriptsUrls','deckBuilding','gameplay','defaultRessources','cards'];
 const DECK_KEYS = ['mainFilters','costCurveIgnoredTypes','formats','deckRulesets'];
-const GP_KEYS = ['defaultNotes','countersStartingValues','hideFacedDownCards','cardRotation','onDeckEmpty','mulligan','newTurn','teams','tokens','draggableTokens','beforeGameStart','sections'];
+const GP_KEYS = ['extends','defaultNotes','countersStartingValues','hideFacedDownCards','cardRotation','onDeckEmpty','mulligan','newTurn','teams','tokens','draggableTokens','beforeGameStart','sections'];
 const SEC_KEYS = ['layout','sharedZone','sectionsDict','autoPlayFromHand','autoPlayFromStack','categoriesAlreadyOnBoard'];
 const MULL_STEPS = ['reveal','toBottom','toTop','draw','shuffle','applyPenalty'];
 const TURN_ORDERS = ['default','teamsAlternating','teamsSimultaneous'];
@@ -726,7 +743,7 @@ let V = {list:[], counts:{error:0, warn:0, info:0}};
 let saveOk = true;
 
 const DEFAULT_PREFS = {res:'1920x1080', customW:1920, customH:1080, cardScale:0.935, defaultCards:3, sectionRgb:'255, 255, 255', mode:'1vAll', opponents:1, showChrome:true, showNames:true,
-  boardSize:{'1vAll':{2:1, 3:0.5, 4:0.33, 5:0.25}, '2v2':{4:0.75}}, counts:{}, optOn:{}, json:{open:true, dock:'right', w:460, h:300, scope:'tab'}};
+  boardSize:{'1vAll':{2:1, 3:0.5, 4:0.33, 5:0.25}, '2v2':{4:0.75}}, counts:{}, optOn:{}, json:{open:true, dock:'right', frac:0.5, hfrac:0.42, scope:'tab'}};
 function loadPrefs(){
   const d = clone(DEFAULT_PREFS);
   try {
@@ -899,7 +916,7 @@ function commit(fn, o = {}){
   if(o.render) o.render();
   return true;
 }
-function changed(){ scheduleSave(); updateUndo(); schedulePanels(); scheduleValidate(); }
+function changed(){ REV++; scheduleSave(); updateUndo(); schedulePanels(); scheduleValidate(); }
 function restore(from, to, verb){
   const e = from.pop();
   if(!e) return;
@@ -935,12 +952,11 @@ const gpBase = () => ['gameplay', U.gp];
 const secBase = () => ['gameplay', U.gp, 'sections'];
 function formatsUsing(gp){ const f = S.game.deckBuilding?.formats; return Array.isArray(f) ? f.filter(x => isObj(x) && x.gameplay === gp).map(x => x.title || '(untitled)') : []; }
 function sectionNames(gp){
-  const d = S.game.gameplay?.[gp]?.sections?.sectionsDict;
-  return [...(isObj(d) ? Object.keys(d) : []), ...Object.keys(BUILTIN).filter(b => !(isObj(d) && b in d))];
+  const d = RXof(gp).sectionsDict;
+  return [...Object.keys(d), ...Object.keys(BUILTIN).filter(b => !(b in d))];
 }
 function deckSections(gp){
-  const d = S.game.gameplay?.[gp]?.sections?.sectionsDict;
-  return isObj(d) ? Object.entries(d).filter(([, s]) => isObj(s) && s.alignment === 'DECK').map(([k]) => k) : [];
+  return Object.entries(RXof(gp).sectionsDict).filter(([, s]) => isObj(s) && s.alignment === 'DECK').map(([k]) => k);
 }
 function mkSX(getGp){
   return {
@@ -954,7 +970,80 @@ function mkSX(getGp){
   };
 }
 const SX = mkSX(() => U.gp);
-const SXof = gp => mkSX(() => gp);
+function ownSections(){
+  const g = S.game.gameplay[U.gp];
+  if(!isObj(g.sections)) g.sections = {};
+  return g.sections;
+}
+function ownDict(){
+  const s = ownSections();
+  if(!isObj(s.sectionsDict)) s.sectionsDict = {};
+  return s.sectionsDict;
+}
+
+/* ---------- Gameplay inheritance (extends) ---------- */
+const OPS = ['$replace','$remove','$append','$prepend','$mergeItems'];
+const REMOVE = Symbol('remove');
+const isOp = v => isObj(v) && OPS.some(k => k in v);
+function mergeVal(base, over){
+  if(isOp(over)){
+    if('$replace' in over) return over.$replace;
+    if('$remove' in over) return REMOVE;
+    if('$append' in over || '$prepend' in over){
+      const pre = Array.isArray(over.$prepend) ? over.$prepend : [], post = Array.isArray(over.$append) ? over.$append : [];
+      return [...pre, ...(Array.isArray(base) ? base : []), ...post];
+    }
+    const arr = Array.isArray(base) ? base.slice() : [];
+    if(isObj(over.$mergeItems)) for(const [i, patch] of Object.entries(over.$mergeItems)){
+      const n = Number(i);
+      if(!Number.isInteger(n) || n < 0) continue;
+      const r = mergeVal(arr[n], patch);
+      if(r !== REMOVE) arr[n] = r;
+    }
+    return arr;
+  }
+  if(isObj(over)){
+    const out = isObj(base) ? {...base} : {};
+    for(const [k, v] of Object.entries(over)){
+      const r = mergeVal(out[k], v);
+      if(r === REMOVE) delete out[k]; else out[k] = r;
+    }
+    return out;
+  }
+  return over;
+}
+let REV = 0;
+const RES = {rev:-1, map:new Map()};
+const extendsOf = gp => { const g = S?.game?.gameplay?.[gp]; return isObj(g) && typeof g.extends === 'string' && g.extends ? g.extends : null; };
+const extendedBy = gp => gpKeys().filter(k => k !== gp && extendsOf(k) === gp);
+function withoutExtends(g){ const o = {...g}; delete o.extends; return o; }
+function resolveRaw(name, chain){
+  const g = S.game.gameplay?.[name];
+  if(!isObj(g)) return {gp:null, err:'missing'};
+  if(g.extends === undefined) return {gp:g};
+  if(typeof g.extends !== 'string' || !g.extends) return {gp:withoutExtends(g), err:'bad'};
+  if(chain.includes(g.extends) || g.extends === name) return {gp:withoutExtends(g), err:'circular'};
+  if(!isObj(S.game.gameplay[g.extends])) return {gp:withoutExtends(g), err:'unknown'};
+  const parent = resolveRaw(g.extends, chain.concat(name));
+  if(parent.err === 'circular') return {gp:withoutExtends(g), err:'circular'};
+  const m = mergeVal(parent.gp, withoutExtends(g));
+  return {gp:isObj(m) ? m : {}, err:null};
+}
+function resolveGp(name){
+  if(RES.rev !== REV){ RES.rev = REV; RES.map = new Map(); }
+  if(!RES.map.has(name)) RES.map.set(name, resolveRaw(name, []));
+  return RES.map.get(name);
+}
+function mkRX(getGp){
+  return {
+    get s(){ const r = S ? resolveGp(getGp()).gp : null; return isObj(r) && isObj(r.sections) ? r.sections : null; },
+    get layout(){ const s = this.s; return s && isObj(s.layout) ? s.layout : null; },
+    get sharedZone(){ const s = this.s; return s && isObj(s.sharedZone) ? s.sharedZone : null; },
+    get sectionsDict(){ const s = this.s; return s && isObj(s.sectionsDict) ? s.sectionsDict : {}; }
+  };
+}
+const RX = mkRX(() => U.gp);
+const RXof = gp => mkRX(() => gp);
 
 /* ---------- Validation ---------- */
 function validateAll(){
@@ -1024,11 +1113,17 @@ function validateAll(){
   return {list:L, counts};
 }
 function validateGameplay(gp, add){
-  const g = S.game, o = g.gameplay[gp];
+  const g = S.game, own = g.gameplay[gp];
   const base = ['gameplay', gp];
   const G = (sev, msg, p) => add(sev, msg, {tab:'gameplay', gp, p:base.concat(p)});
-  if(!isObj(o)){ G('error', `Gameplay "${gp}" is not an object.`, []); return; }
-  if(!formatsUsing(gp).length) G('info', `No format uses the gameplay "${gp}".`, []);
+  if(!isObj(own)){ G('error', `Gameplay "${gp}" is not an object.`, []); return; }
+  const res = resolveGp(gp), o = isObj(res.gp) ? res.gp : own;
+  if(own.extends !== undefined){
+    if(res.err === 'bad') G('error', 'extends must be the name of another gameplay.', ['extends']);
+    else if(res.err === 'unknown') G('error', `extends: the gameplay "${own.extends}" does not exist. TCG Arena stops with "Unknown format".`, ['extends']);
+    else if(res.err === 'circular') G('error', `extends: "${gp}" ends up extending itself. TCG Arena stops with "Circular extends".`, ['extends']);
+  }
+  if(!formatsUsing(gp).length && !extendedBy(gp).length) G('info', `No format uses the gameplay "${gp}".`, []);
   const known = sectionNames(gp);
   const decks = ['Deck', ...deckSections(gp)];
   const m = o.mulligan;
@@ -1113,7 +1208,15 @@ function validateGameplay(gp, add){
 }
 
 /* ---------- Board helpers (current gameplay) ---------- */
-const rootOf = key => key === 'shared' ? (SX.sharedZone ? SX.sharedZone.layout : null) : SX.layout;
+const ownRoot = key => key === 'shared' ? (SX.sharedZone ? SX.sharedZone.layout : null) : SX.layout;
+function treeRO(key){
+  if(!extendsOf(U.gp)) return false;
+  const own = SX.s;
+  if(key === 'shared') return !(own && isObj(own.sharedZone)) && !!RX.sharedZone;
+  return !(own && isObj(own.layout) && Array.isArray(own.layout.content));
+}
+const rootOf = key => treeRO(key) ? (key === 'shared' ? (RX.sharedZone ? RX.sharedZone.layout : null) : RX.layout) : ownRoot(key);
+const editable = l => !!l && !treeRO(l.key);
 function setRoot(key, n){ if(key === 'shared'){ if(SX.sharedZone) SX.sharedZone.layout = n; } else SX.layout = n; }
 function walk(n, fn, parent = null, index = -1){ if(!isObj(n)) return; fn(n, parent, index); if(isC(n)) n.content.forEach((c, i) => walk(c, fn, n, i)); }
 function locate(id){
@@ -1128,9 +1231,10 @@ function locate(id){
 function nodePath(id){
   const bases = [['layout', secBase().concat('layout')], ['shared', secBase().concat('sharedZone','layout')]];
   for(const [key, base] of bases){
+    if(treeRO(key)) continue;
     let res = null;
     const rec = (n, p) => { if(res || !isObj(n)) return; if(n[LBID] === id){ res = p; return; } if(Array.isArray(n.content)) n.content.forEach((c, i) => rec(c, p.concat('content', i))); };
-    rec(rootOf(key), base);
+    rec(ownRoot(key), base);
     if(res) return res;
   }
   return null;
@@ -1149,18 +1253,17 @@ function insertAt(targetId, pos, node){
 }
 const emptyCol = () => ({[LBID]:newId(), direction:'column', content:[]});
 function treeWalk(sx, fn){ for(const key of ['layout','shared']) walk(key === 'shared' ? (sx.sharedZone ? sx.sharedZone.layout : null) : sx.layout, (n, p, i) => fn(n, key, p, i)); }
-const eachTree = fn => treeWalk(SX, fn);
+const eachTree = fn => { for(const key of ['layout','shared']) walk(rootOf(key), (n, p, i) => fn(n, key, p, i)); };
 function placements(name){ const out = []; eachTree((n, key) => { if(!isC(n) && n.section === name) out.push({id:n[LBID], key}); }); return out; }
 function usage(){ const m = {}; eachTree(n => { if(!isC(n) && typeof n.section === 'string') m[n.section] = (m[n.section] || 0) + 1; }); return m; }
 const optKey = n => isObj(n.optional) && n.optional.key != null ? String(n.optional.key) : '';
 function optionalKeys(){ const s = new Set(); eachTree(n => { const k = optKey(n); if(n.optional != null && k) s.add(k); }); return [...s]; }
 const isSymFlag = n => !!(n.isSymmetricalForOpponents || n.isSymetricalForOpponents);
 const defOfX = (sx, name) => isObj(sx.sectionsDict[name]) ? sx.sectionsDict[name] : BUILTIN[name];
-const defOf = name => defOfX(SX, name);
+const defOf = name => defOfX(RX, name);
 const isCustom = d => isObj(d) && (d.type === 'custom' || !!d.blueprint);
 const secPath = name => secBase().concat('sectionsDict', name);
 
-function hueOf(s){ let h = 2166136261; for(const ch of String(s)){ h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) % 360; }
 const vh = n => `calc(${Math.round(n * 1000) / 1000} * var(--vh))`;
 const kebab = k => k.startsWith('--') ? k : k.replace(/^(Webkit|Moz|O|ms)(?=[A-Z])/, m => '-' + m.toLowerCase()).replace(/[A-Z]/g, m => '-' + m.toLowerCase());
 function cssVal(k, v){
@@ -1195,7 +1298,7 @@ function previewCount(name){
 
 /* ---------- Sections validation ---------- */
 function validateSections(gp, add){
-  const sx = SXof(gp);
+  const sx = RXof(gp);
   if(!sx.s) return;
   const loc = extra => ({tab:'sections', gp, ...extra});
   const A = (sev, msg, extra = {}) => add(sev, msg, loc(extra));
@@ -1312,13 +1415,18 @@ function F_json(p, label, o = {}){
   const rows = o.rows || Math.min(16, Math.max(2, txt.split('\n').length));
   return fld(p, label, `<textarea class="inp mono" rows="${rows}" data-k="json"${o.rr ? ' data-rr="1"' : ''} data-p="${pk(p)}" spellcheck="false" placeholder="${esc(o.ph || '')}">${esc(txt)}</textarea>`, {...o, wide:o.wide ?? true});
 }
-function X_extra(base, known, label){
+function X_extra(base, known){
   const o = getAt(S.game, base);
   if(!isObj(o)) return '';
   const ex = {};
   for(const k of Object.keys(o)) if(!known.includes(k) && k !== LBID) ex[k] = o[k];
-  const txt = Object.keys(ex).length ? JSON.stringify(ex, null, 2) : '';
-  return `<div class="fld wide" data-fp="${pk(base.concat('*'))}"><label>${label}</label><textarea class="inp mono" rows="${Math.min(14, Math.max(2, txt.split('\n').length))}" data-k="extra" data-p="${pk(base)}" data-known="${esc(JSON.stringify(known))}" spellcheck="false" placeholder="{ }">${esc(txt)}</textarea><div class="hint">Properties without a form in this editor, as a JSON object. Kept as they are on export.</div></div>`;
+  if(!Object.keys(ex).length) return '';
+  const txt = JSON.stringify(ex, null, 2);
+  return `<div class="fld wide" data-fp="${pk(base.concat('*'))}"><label>Undocumented properties</label><textarea class="inp mono" rows="${Math.min(14, Math.max(2, txt.split('\n').length))}" data-k="extra" data-p="${pk(base)}" data-known="${esc(JSON.stringify(known))}" spellcheck="false" placeholder="{ }">${esc(txt)}</textarea><div class="hint">Not in the TCG Arena documentation, so they have no form here. Kept as they are on export.</div></div>`;
+}
+function extraBlock(base, known){
+  const x = X_extra(base, known);
+  return x ? secBlock('other', 'Undocumented properties', x) : '';
 }
 function F_tags(p, label, o = {}){
   const v = getAt(S.game, p);
@@ -1377,7 +1485,7 @@ function secBlock(id, title, body, o = {}){
   return `<section class="sec" id="s-${id}"><div class="sec-h"><h3>${title}</h3>${o.key ? `<span class="muted small mono">${esc(o.key)}</span>` : ''}${o.sub ? `<span class="muted small">${o.sub}</span>` : ''}<span class="grow"></span>${o.right || ''}</div>${body}</section>`;
 }
 function page(title, desc, blocks, o = {}){
-  return `<div class="page" id="pg-${U.tab}"><div class="page-in"><div class="page-h"><div><h2>${title}</h2><p class="muted">${desc}</p></div></div>${o.nav ? `<div class="subnav">${o.nav.map(([id, l]) => `<button data-act="jump" data-to="s-${id}">${l}</button>`).join('')}</div>` : ''}${blocks.join('')}</div></div>`;
+  return `<div class="page" id="pg-${U.tab}"><div class="page-in"><div class="page-h"><div><h2>${title}</h2><p class="muted">${desc}</p></div></div>${o.note ? `<div class="pnote">${o.note}</div>` : ''}${o.nav ? `<div class="subnav">${o.nav.map(([id, l]) => `<button data-act="jump" data-to="s-${id}">${l}</button>`).join('')}</div>` : ''}${blocks.join('')}</div></div>`;
 }
 function sectionOpts(gp, extra = []){ return [...extra, ...sectionNames(gp)]; }
 
@@ -1405,7 +1513,7 @@ function renderGeneral(){
       F_text(['translationsUrl'], 'Translations file URL', {wide:1, mono:1, key:'translationsUrl', ph:'https://…/translations.json'}),
       L_values(['scriptsUrls'], 'Script files', {mono:1, ph:'https://…/functions.js', key:'scriptsUrls', hint:'Only needed for advanced custom behaviour.'})
     ])),
-    secBlock('other', 'Other properties', X_extra([], TOP_KEYS, 'Top-level properties'))
+    extraBlock([], TOP_KEYS)
   ]);
 }
 
@@ -1420,20 +1528,19 @@ function renderDeck(){
     F_sel(ip.concat('deckRuleset'), 'Deck ruleset', rs, {unset:'None', hint:'Construction rules checked in the deck builder.'}),
     F_text(ip.concat('legalityCode'), 'Legality code', {mono:1, key:'legalityCode', hint:'Cards are legal if their _legal has this code.'}),
     F_tags(ip.concat('customCategories'), 'Custom deck categories', {key:'customCategories', ph:'e.g. Extra deck'}),
-    L_objects(ip.concat('gameModes'), gp2 => grid('grid2', [F_text(gp2.concat('title'), 'Title'), F_num(gp2.concat('players'), 'Players', {req:1}), X_extra(gp2, ['title','players'], 'Other properties')]), () => ({title:'Duel', players:2}), {label:'Game modes', key:'gameModes', addLabel:'Add game mode', empty:'No game modes. Game modes are what players search for in matchmaking.', title:(m, i) => m.title ? `${m.title} · ${m.players ?? '?'} players` : `Mode ${i + 1}`}),
-    X_extra(ip, ['title','customCategories','legalityCode','gameplay','deckRuleset','gameModes'], 'Other format properties')
+    L_objects(ip.concat('gameModes'), gp2 => grid('grid2', [F_text(gp2.concat('title'), 'Title'), F_num(gp2.concat('players'), 'Players', {req:1}), X_extra(gp2, ['title','players'])]), () => ({title:'Duel', players:2}), {label:'Game modes', key:'gameModes', addLabel:'Add game mode', empty:'No game modes. Game modes are what players search for in matchmaking.', title:(m, i) => m.title ? `${m.title} · ${m.players ?? '?'} players` : `Mode ${i + 1}`}),
+    X_extra(ip, ['title','customCategories','legalityCode','gameplay','deckRuleset','gameModes'])
   ]);
   const rsObj = S.game.deckBuilding?.deckRulesets;
   const rulesets = isObj(rsObj) ? Object.keys(rsObj).map(k => {
     const rp = db.concat('deckRulesets', k);
     const users = (S.game.deckBuilding.formats || []).filter(f => isObj(f) && f.deckRuleset === k).map(f => f.title || '?');
-    return `<div class="item" data-fp="${pk(rp)}"><div class="item-h"><input class="inp inp-sm" style="max-width:260px;font-weight:700" data-k="mapkey" data-p="${pk(db.concat('deckRulesets'))}" data-key="${esc(k)}" value="${esc(k)}" aria-label="Ruleset name" spellcheck="false"><span class="muted small">${users.length ? 'Used by ' + esc(users.join(', ')) : 'Not used'}</span><span class="grow"></span><button class="btn btn-xs btn-dng" data-act="map-del" data-p="${pk(db.concat('deckRulesets'))}" data-key="${esc(k)}">Remove</button></div>${isObj(rsObj[k]) ? grid('grid4', [
-      F_bool(rp.concat('checkCardLegality'), 'Check card legality', {key:'checkCardLegality'}),
+    return `<div class="item" data-fp="${pk(rp)}"><div class="item-h"><input class="inp inp-sm" style="max-width:260px;font-weight:700" data-k="mapkey" data-p="${pk(db.concat('deckRulesets'))}" data-key="${esc(k)}" value="${esc(k)}" aria-label="Ruleset name" spellcheck="false"><span class="muted small">${users.length ? 'Used by ' + esc(users.join(', ')) : 'Not used'}</span><span class="grow"></span><button class="btn btn-xs btn-dng" data-act="map-del" data-p="${pk(db.concat('deckRulesets'))}" data-key="${esc(k)}">Remove</button></div>${isObj(rsObj[k]) ? grid('grid3', [
       F_num(rp.concat('general','min'), 'Minimum cards', {key:'general.min'}),
       F_num(rp.concat('general','max'), 'Maximum cards', {key:'general.max'}),
       F_num(rp.concat('general','maxPerCard'), 'Copies per card', {key:'general.maxPerCard'}),
-      L_objects(rp.concat('categories'), cp => grid('grid3', [F_text(cp.concat('category'), 'Category', {req:1}), F_num(cp.concat('min'), 'Min'), F_num(cp.concat('max'), 'Max'), X_extra(cp, ['category','min','max'], 'Other properties')]), () => ({category:'', min:1, max:1}), {label:'Category rules', key:'categories', addLabel:'Add category rule', title:(c, i) => c.category || `Rule ${i + 1}`}),
-      X_extra(rp, ['checkCardLegality','general','categories'], 'Other ruleset properties')
+      L_objects(rp.concat('categories'), cp => grid('grid3', [F_text(cp.concat('category'), 'Category', {req:1}), F_num(cp.concat('min'), 'Min'), F_num(cp.concat('max'), 'Max'), F_num(cp.concat('maxPerCard'), 'Copies per card', {key:'maxPerCard', hint:'Overrides the ruleset value for this category.'}), F_bool(cp.concat('ignoreTotalCount'), 'Left out of the deck total', {key:'ignoreTotalCount'}), X_extra(cp, ['category','min','max','maxPerCard','ignoreTotalCount'])]), () => ({category:'', min:1, max:1}), {label:'Category rules', key:'categories', addLabel:'Add category rule', title:(c, i) => c.category || `Rule ${i + 1}`}),
+      X_extra(rp, ['checkCardLegality','general','categories'])
     ]) : F_json(rp, 'Value')}</div>`;
   }).join('') : '';
   $('#v-deck').innerHTML = page('Deck building', 'Formats offered to players and the rules their decks must follow.', [
@@ -1443,7 +1550,7 @@ function renderDeck(){
     ])),
     secBlock('formats', 'Formats', L_objects(db.concat('formats'), formatItem, () => ({title:'New format', gameplay:gps[0] || 'Standard'}), {addLabel:'Add format', title:(f, i) => f.title || `Format ${i + 1}`, empty:'No formats yet. Players need at least one to build a deck.'}), {key:'deckBuilding.formats'}),
     secBlock('rulesets', 'Deck rulesets', `<div class="items">${rulesets || '<div class="muted small">No rulesets. A format without one has no construction rules.</div>'}</div><div class="irow" style="max-width:420px"><input class="inp inp-sm" id="new-rs" placeholder="New ruleset name, e.g. Classic" autocomplete="off" spellcheck="false"><button class="btn btn-sm" data-act="rs-add">${PLUS}Add ruleset</button></div>`, {key:'deckBuilding.deckRulesets'}),
-    secBlock('other', 'Other properties', X_extra(db, DECK_KEYS, 'Other deckBuilding properties'))
+    extraBlock(db, DECK_KEYS)
   ]);
 }
 
@@ -1461,6 +1568,11 @@ function renderGameplay(){
   if(U.gp == null || !isObj(S.game.gameplay?.[U.gp])){ el.innerHTML = noGameplayHtml(); return; }
   const b = gpBase(), gp = U.gp, o = S.game.gameplay[gp];
   const secs = sectionNames(gp);
+  const par = extendsOf(gp), kids = extendedBy(gp);
+  const note = par
+    ? `Extends <b>${esc(par)}</b>: this gameplay starts from ${esc(par)} and only writes what changes. Fields left empty here keep the value of ${esc(par)}. Objects are merged key by key, other values and arrays replace the parent's.`
+    : kids.length ? `${esc(kids.join(', '))} ${kids.length > 1 ? 'extend' : 'extends'} this gameplay: changes here also apply to ${kids.length > 1 ? 'them' : 'it'}, unless they override them.` : '';
+  const gx = extraBlock(b, GP_KEYS);
   const toks = Array.isArray(o.tokens) ? o.tokens.filter(isObj).map(t => t.name).filter(Boolean) : [];
   const m = o.mulligan;
   const perSeat = isObj(m) && Object.keys(m).some(k => k === 'default' || /^\d+$/.test(k));
@@ -1485,7 +1597,7 @@ function renderGameplay(){
         F_num(mp.concat('postMulligan','selectionRange','min'), 'Cards to select, min', {key:'selectionRange.min'}),
         F_num(mp.concat('postMulligan','selectionRange','max'), 'Cards to select, max', {key:'selectionRange.max'}),
         F_bool(mp.concat('postMulligan','keepCardsOrder'), 'Keep the click order', {key:'keepCardsOrder'}),
-        X_extra(mp, ['startingHandSize','triggeredByButton','mulliganCount','mulliganCycle','postMulligan'], 'Other mulligan properties')
+        X_extra(mp, ['startingHandSize','triggeredByButton','mulliganCount','mulliganCycle','postMulligan'])
       ]);
   const teamsOn = isObj(o.teams);
   const ibs = o.beforeGameStart?.initialBoardSetup;
@@ -1498,11 +1610,12 @@ function renderGameplay(){
     F_sel(ip.concat('overrideState','isHidden'), 'Force visibility', HIDDEN.map(([v, l]) => [v, l]), {key:'overrideState.isHidden'}),
     F_bool(ip.concat('overrideState','isTapped'), 'Force tapped', {key:'overrideState.isTapped'}),
     F_bool(ip.concat('waitForPlayerTurn'), 'Wait for the player\'s turn', {key:'waitForPlayerTurn'}),
-    X_extra(ip, ['drawFromTop','createCardId','count','destination','overrideState','waitForPlayerTurn'], 'Other properties')
+    X_extra(ip, ['drawFromTop','createCardId','count','destination','overrideState','waitForPlayerTurn'])
   ]);
   const bg = b.concat('beforeGameStart');
   el.innerHTML = `<div data-gpbar></div>` + page(`Gameplay · ${esc(gp)}`, 'Match rules: starting hand, turns, tokens and what is on the board before the first turn. The board itself is in the Sections tab.', [
     secBlock('settings', 'General settings', grid('grid2', [
+      F_sel(b.concat('extends'), 'Extends', gpKeys().filter(k => k !== gp), {unset:'Nothing', key:'extends', rr:1, hint:'Starts from another gameplay of this file and only writes what changes.'}),
       L_values(b.concat('countersStartingValues'), 'Player counters, starting values', {num:1, max:3, key:'countersStartingValues', ph:'e.g. 20', hint:'Up to 3 counters, like a life total.'}),
       F_area(b.concat('defaultNotes'), 'Default notes', {key:'defaultNotes', rows:3, hint:'Pre-filled in each player\'s notes panel.'}),
       F_bool(b.concat('hideFacedDownCards'), 'Hide face-down cards from their owner', {key:'hideFacedDownCards'}),
@@ -1516,26 +1629,26 @@ function renderGameplay(){
       F_bool(b.concat('newTurn','sharedTurn'), 'All players act at the same time', {key:'sharedTurn'}),
       F_sel(b.concat('newTurn','turnOrder'), 'Turn order', TURN_ORDERS, {key:'turnOrder'}),
       F_sel(b.concat('newTurn','firstPlayerTokenName'), 'First player token', toks, {key:'firstPlayerTokenName', unset:'None', hint:'A player token that marks priority or initiative.'}),
-      X_extra(b.concat('newTurn'), ['drawOnStart','drawPerTurn','sharedTurn','turnOrder','firstPlayerTokenName'], 'Other newTurn properties')
+      X_extra(b.concat('newTurn'), ['drawOnStart','drawPerTurn','sharedTurn','turnOrder','firstPlayerTokenName'])
     ])),
     secBlock('teams', 'Teams', teamsOn ? grid('grid2', [
       F_bool(b.concat('teams','sharedPlayerCounter'), 'Teammates share one counter', {key:'sharedPlayerCounter'}),
       F_sel(b.concat('teams','placement'), 'Teammates sit', TEAM_PLACEMENTS.map(x => [x, x === 'sameSide' ? 'sameSide (same side of the board)' : 'diagonal (across)']), {key:'placement'}),
       F_bool(b.concat('teams','cardsVisibleToTeam'), 'Hidden cards are visible to the teammate', {key:'cardsVisibleToTeam'}),
-      X_extra(b.concat('teams'), ['sharedPlayerCounter','placement','cardsVisibleToTeam'], 'Other teams properties')
+      X_extra(b.concat('teams'), ['sharedPlayerCounter','placement','cardsVisibleToTeam'])
     ]) : '<p class="muted small">No teams: every player plays for themselves. With teams, 4-player games use the 2v2 layout.</p>', {right:`<label class="chk"><input type="checkbox" data-act="teams"${teamsOn ? ' checked' : ''}> 2v2 teams</label>`}),
     secBlock('tokens', 'Player tokens', L_objects(b.concat('tokens'), ip => grid('grid2', [
       F_text(ip.concat('name'), 'Name', {req:1}),
       F_text(ip.concat('image'), 'Image', {req:1, mono:1, img:1, ph:'https://…/token.png'}),
       F_bool(ip.concat('isUnique'), 'Only one on the board', {key:'isUnique'}),
       F_bool(ip.concat('leavesAtEndOfTurn'), 'Removed at end of turn', {key:'leavesAtEndOfTurn'}),
-      X_extra(ip, ['name','image','isUnique','leavesAtEndOfTurn'], 'Other properties')
+      X_extra(ip, ['name','image','isUnique','leavesAtEndOfTurn'])
     ]), () => ({name:'', image:''}), {addLabel:'Add player token', title:(t, i) => t.name || `Token ${i + 1}`, hint:'Held by a player, shown near their counter, e.g. who has the initiative.'}), {key:'tokens'}),
     secBlock('markers', 'Card markers', L_objects(b.concat('draggableTokens'), ip => grid('grid3', [
       F_text(ip.concat('id'), 'Id', {req:1, mono:1}),
       F_text(ip.concat('name'), 'Name', {req:1}),
       F_text(ip.concat('image'), 'Image', {req:1, mono:1, img:1, ph:'https://…/marker.png'}),
-      X_extra(ip, ['id','name','image'], 'Other properties')
+      X_extra(ip, ['id','name','image'])
     ]), () => ({id:'', name:'', image:''}), {addLabel:'Add card marker', title:(t, i) => t.name || t.id || `Marker ${i + 1}`, hint:'Dragged onto a card, like a damage counter or a shield.'}), {key:'draggableTokens'}),
     secBlock('before', 'Before the game starts',
       (ibsPerSeat ? F_json(bg.concat('initialBoardSetup'), 'Initial board setup, per seat', {rows:10, hint:'Keyed by seat in the turn order. Edit as JSON.'})
@@ -1544,17 +1657,17 @@ function renderGameplay(){
         F_tags(bg.concat('boardCategoriesInSideboard'), 'Deck categories that start in the sideboard', {key:'boardCategoriesInSideboard'}),
         F_bool(bg.concat('chooseAnotherStartingPlayer'), 'The chosen player decides who starts', {key:'chooseAnotherStartingPlayer'}),
         F_num(bg.concat('decksToPick'), 'Decks to pick and merge', {key:'decksToPick'}),
-        L_objects(bg.concat('boardCardSelection'), ip => grid('grid4', [F_text(ip.concat('category'), 'Category', {req:1}), F_num(ip.concat('min'), 'Min', {req:1}), F_num(ip.concat('max'), 'Max', {req:1}), F_sel(ip.concat('unselectedDestination'), 'Cards not picked go to', secs, {unset:'Stay'}), X_extra(ip, ['category','min','max','unselectedDestination'], 'Other properties')]), () => ({category:'', min:1, max:1}), {label:'Cards to pick before the match', key:'boardCardSelection', addLabel:'Add selection', title:(c, i) => c.category || `Selection ${i + 1}`}),
-        X_extra(bg, ['initialBoardSetup','boardCategoriesInSideboard','boardCardSelection','chooseAnotherStartingPlayer','decksToPick'], 'Other beforeGameStart properties')
+        L_objects(bg.concat('boardCardSelection'), ip => grid('grid4', [F_text(ip.concat('category'), 'Category', {req:1}), F_num(ip.concat('min'), 'Min', {req:1}), F_num(ip.concat('max'), 'Max', {req:1}), F_sel(ip.concat('unselectedDestination'), 'Cards not picked go to', secs, {unset:'Stay'}), X_extra(ip, ['category','min','max','unselectedDestination'])]), () => ({category:'', min:1, max:1}), {label:'Cards to pick before the match', key:'boardCardSelection', addLabel:'Add selection', title:(c, i) => c.category || `Selection ${i + 1}`}),
+        X_extra(bg, ['initialBoardSetup','boardCategoriesInSideboard','boardCardSelection','chooseAnotherStartingPlayer','decksToPick'])
       ]), {key:'beforeGameStart', right:`<div class="seg"><button class="${ibsPerSeat ? '' : 'on'}" data-act="ibs-mode" data-v="all">Same for every seat</button><button class="${ibsPerSeat ? 'on' : ''}" data-act="ibs-mode" data-v="seat">Per seat</button></div>`}),
-    secBlock('routing', 'Card routing', isObj(o.sections) ? grid('grid2', [
+    secBlock('routing', 'Card routing', isObj(o.sections) || par ? grid('grid2', [
       M_map(b.concat('sections','autoPlayFromHand'), 'Played from hand, by card type', {key:'autoPlayFromHand', sel:[['GROUP','GROUP (attach to a card)'], ...secs], def:secs[0] || '', keyPh:'Card type', addHint:'A card type, then its section'}),
       M_map(b.concat('sections','autoPlayFromStack'), 'Resolved from the stack, by card type', {key:'autoPlayFromStack', sel:secs, def:'Discard', keyPh:'Card type', addHint:'A card type, then its section'}),
       F_tags(b.concat('sections','categoriesAlreadyOnBoard'), 'Deck categories that start on the board', {key:'categoriesAlreadyOnBoard', ph:'Category or Category->Section', bad:x => { const t = String(x).split('->')[1]; return !!t && !secs.includes(t.trim()); }}),
-      X_extra(b.concat('sections'), SEC_KEYS, 'Other sections properties')
+      X_extra(b.concat('sections'), SEC_KEYS)
     ]) : '<p class="muted small">This gameplay has no sections yet. Create them in the Sections tab.</p>', {key:'sections'}),
-    secBlock('other', 'Other properties', X_extra(b, GP_KEYS, 'Other gameplay properties'))
-  ], {nav:[['settings','General'],['mulligan','Mulligan'],['turn','New turn'],['teams','Teams'],['tokens','Player tokens'],['markers','Card markers'],['before','Before the game'],['routing','Card routing'],['other','Other']]});
+    gx
+  ], {note, nav:[['settings','General'],['mulligan','Mulligan'],['turn','New turn'],['teams','Teams'],['tokens','Player tokens'],['markers','Card markers'],['before','Before the game'],['routing','Card routing'], ...(gx ? [['other','Undocumented']] : [])]});
   renderGpBars();
 }
 
@@ -1647,17 +1760,40 @@ function settingChange(t){
 }
 
 /* ---------- Tabs and views ---------- */
+const SCROLL = {};
+const scrollKey = () => U.tab + ':' + (U.tab === 'gameplay' ? U.gp : '');
+function saveScroll(){ const pg = $('.view.on .page'); if(pg) SCROLL[scrollKey()] = pg.scrollTop; }
 function setTab(t){
+  saveScroll();
   U.tab = t;
   U.focusPath = null;
   $$('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $$('#views>.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + t));
-  renderView();
+  renderView({restore:true});
   scheduleSave();
 }
-function renderView(){
+function focusKey(){
+  const a = document.activeElement;
+  if(!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || !a.closest('#views') || !a.dataset.p) return null;
+  return {k:a.dataset.k, p:a.dataset.p, key:a.dataset.key, i:a.dataset.i, s:a.selectionStart, e:a.selectionEnd};
+}
+function refocus(f){
+  if(!f) return;
+  let q = `.view.on [data-p="${CSS.escape(f.p)}"]`;
+  if(f.k != null) q += `[data-k="${CSS.escape(f.k)}"]`;
+  if(f.key != null) q += `[data-key="${CSS.escape(f.key)}"]`;
+  if(f.i != null) q += `[data-i="${CSS.escape(f.i)}"]`;
+  const el = $(q);
+  if(!el || el === document.activeElement) return;
+  el.focus({preventScroll:true});
+  try { if(f.s != null && el.setSelectionRange) el.setSelectionRange(f.s, f.e); } catch(e){}
+}
+function renderView(o = {}){
   if(!S) return;
   if(U.gp == null || !isObj(S.game.gameplay?.[U.gp])) U.gp = firstGp();
+  const old = $(`#v-${U.tab} .page`);
+  const top = o.restore ? (SCROLL[scrollKey()] || 0) : (old ? old.scrollTop : 0);
+  const fk = o.restore ? null : focusKey();
   switch(U.tab){
     case 'general': renderGeneral(); break;
     case 'deck': renderDeck(); break;
@@ -1666,6 +1802,9 @@ function renderView(){
     case 'issues': renderIssues(); break;
     case 'settings': renderSettings(); break;
   }
+  const pg = $(`#v-${U.tab} .page`);
+  if(pg) pg.scrollTop = top;
+  refocus(fk);
   refreshPanels();
 }
 function renderStatus(){
@@ -1768,8 +1907,7 @@ function addTag(inp){
   if(!arr.includes(v)) arr.push(v);
   commit(() => setAt(S.game, p, arr), {label:'Add ' + labelOf(p)});
   renderView();
-  const again = $(`.view.on [data-k=tag][data-p="${CSS.escape(inp.dataset.p)}"]`);
-  again?.focus();
+  $(`.view.on [data-k=tag][data-p="${CSS.escape(inp.dataset.p)}"]`)?.focus({preventScroll:true});
 }
 function addValue(inp){
   const p = JSON.parse(inp.dataset.p), raw = inp.value.trim();
@@ -1780,7 +1918,7 @@ function addValue(inp){
   arr.push(v);
   commit(() => setAt(S.game, p, arr), {label:'Add ' + labelOf(p)});
   renderView();
-  $(`.view.on [data-k=vadd][data-p="${CSS.escape(inp.dataset.p)}"]`)?.focus();
+  $(`.view.on [data-k=vadd][data-p="${CSS.escape(inp.dataset.p)}"]`)?.focus({preventScroll:true});
 }
 function renameMapKey(inp){
   const p = JSON.parse(inp.dataset.p), from = inp.dataset.key, to = inp.value.trim();
@@ -1829,10 +1967,11 @@ function gpRename(){
     commit(() => {
       S.game.gameplay = renameKey(S.game.gameplay, old, v);
       if(Array.isArray(S.game.deckBuilding?.formats)) for(const f of S.game.deckBuilding.formats) if(isObj(f) && f.gameplay === old){ f.gameplay = v; n++; }
+      for(const x of Object.values(S.game.gameplay)) if(isObj(x) && x.extends === old){ x.extends = v; n++; }
       U.gp = v;
     }, {label:'Rename gameplay'});
     renderView();
-    toast(`Renamed to ${v}` + (n ? ` · ${plural(n, 'format')} updated` : ''), {undo:true});
+    toast(`Renamed to ${v}` + (n ? ` · ${plural(n, 'reference')} updated` : ''), {undo:true});
   });
 }
 function gpDuplicate(){
@@ -1849,8 +1988,9 @@ function gpDuplicate(){
 }
 function gpDelete(){
   const gp = U.gp; if(gp == null) return;
-  const used = formatsUsing(gp);
-  confirmModal(`Delete the gameplay ${gp}?`, used.length ? `It is used by ${esc(used.join(', '))}. Those formats will point to a gameplay that no longer exists. You can undo this.` : 'You can undo this.', 'Delete gameplay', () => {
+  const used = formatsUsing(gp), kids = extendedBy(gp);
+  const warn = [used.length ? `It is used by ${esc(used.join(', '))}: those formats will point to a gameplay that no longer exists.` : '', kids.length ? `${esc(kids.join(', '))} ${kids.length > 1 ? 'extend' : 'extends'} it and will break.` : ''].filter(Boolean).join(' ');
+  confirmModal(`Delete the gameplay ${gp}?`, (warn ? warn + ' ' : '') + 'You can undo this.', 'Delete gameplay', () => {
     commit(() => { delete S.game.gameplay[gp]; U.gp = firstGp(); U.selId = null; U.selSection = null; }, {label:'Delete gameplay'});
     renderView();
     toast('Deleted ' + gp, {undo:true});
@@ -1944,7 +2084,7 @@ function bpHtml(node, game, root){
 }
 function fakeGame(side){
   const data = {};
-  for(const [k, d] of Object.entries(SX.sectionsDict)) if(isCustom(d)) data[k] = {_refresh:0, ...(isObj(d.defaultValue) ? d.defaultValue : {})};
+  for(const [k, d] of Object.entries(RX.sectionsDict)) if(isCustom(d)) data[k] = {_refresh:0, ...(isObj(d.defaultValue) ? d.defaultValue : {})};
   const me = side !== 'opp';
   return {data, isSpectator:false, isEliminated:false, isHost:me, playerId: me ? 'player-1' : 'player-2', pseudo: me ? 'You' : 'Opponent',
     turn:{totalPlayers:2, turnOrder:['player-1','player-2'], orderPosition: me ? 0 : -1, count:1, isMyTurn:me, playOrder: me ? 0 : 1}};
@@ -1955,7 +2095,6 @@ function cardsHtml(name, d, H, chosen, side, vertical){
   const n = previewCount(name);
   if(n <= 0) return '';
   const s = Number(P.cardScale) || 0.935;
-  const hue = hueOf(name);
   let cw, ch, horiz = false;
   if(chosen === 'DECK' && d.isHorizontalAllowed){ cw = H * s; ch = H * CARD_RATIO * s; horiz = true; }
   else if(d.heightReference === 'horizontal'){ cw = (H / CARD_RATIO) * s; ch = H * s; horiz = true; }
@@ -1966,16 +2105,16 @@ function cardsHtml(name, d, H, chosen, side, vertical){
   if(chosen === 'DECK'){
     let p = '';
     for(let i = Math.min(3, n) - 1; i >= 0; i--) p += `<div class="${cls}" style="${size};left:${vh(i * .35)};top:${vh(-i * .35)}"></div>`;
-    return `<div class="pv-cards" style="--h:${hue}"><div class="cw" style="${size}">${p}<span class="count">${n}</span></div></div>`;
+    return `<div class="pv-cards"><div class="cw" style="${size}">${p}<span class="count">${n}</span></div></div>`;
   }
   if(chosen === 'NONE'){
     let c = '';
     for(let i = 0; i < n; i++) c += `<div class="cw" style="position:absolute;left:${4 + (i * 29) % 70}%;top:${vertical ? 4 + (i * 23) % 70 : 3 + (i * 5) % 7}%;${size}"><div class="${cls}" style="${size}"></div></div>`;
-    return `<div class="pv-cards free" style="--h:${hue}">${c}</div>`;
+    return `<div class="pv-cards free">${c}</div>`;
   }
   let c = '';
   for(let i = 0; i < n; i++) c += `<div class="cw" style="${size}"><div class="${cls}" style="${size}"></div></div>`;
-  return `<div class="pv-cards${vertical ? ' vert' : ''}" style="--h:${hue}">${c}</div>`;
+  return `<div class="pv-cards${vertical ? ' vert' : ''}">${c}</div>`;
 }
 function swapMargins(st){
   if('marginLeft' in st && 'marginRight' in st) return {...st, marginRight:st.marginLeft, marginLeft:st.marginRight};
@@ -2023,7 +2162,7 @@ function nodeHtml(n, ctx, parentSym){
   const wrapCss = `padding:${vh(.5)};` + styleToCss(st) + `--parent-height:${parentHeight};`;
   const shown = d.displayedTitle === undefined ? name : d.displayedTitle;
   const title = shown === 'Discard' ? '' : String(shown ?? '');
-  const tag = P.showNames ? `<span class="pv-tag" style="--h:${hueOf(name)}">${esc(name)}</span>` : '';
+  const tag = P.showNames ? `<span class="pv-tag">${esc(name)}</span>` : '';
   const res = name === 'Mana' ? `<span class="pv-res">${previewCount(name)}/${previewCount(name)}</span>` : '';
   return `<div class="${vertical ? 'h-100' : 'w-100'} board-section-wrapper${off}${sel}" data-id="${n[LBID]}" style="${esc(wrapCss)}">`
     + `<div class="board-section position-relative alignment-${ALIGN_CLASS[chosen]}" style="height:${vertical ? '100%' : 'var(--parent-height)'};width:${width}">`
@@ -2035,7 +2174,7 @@ function dims(){
   const [w, h] = String(P.res).split('x').map(Number);
   return [w > 0 ? w : 1920, h > 0 ? h : 1080];
 }
-const sharedHeight = () => SX.sharedZone ? (typeof SX.sharedZone.height === 'number' ? SX.sharedZone.height : 10) : null;
+const sharedHeight = () => RX.sharedZone ? (typeof RX.sharedZone.height === 'number' ? RX.sharedZone.height : 10) : null;
 const boardHeightVh = () => { const x = sharedHeight(); return x != null ? (100 - x) / 2 - 12 : 38; };
 function cardBackColor(){ const c = S.game.cards?.cardBackColor; return typeof c === 'string' && /^[#a-zA-Z0-9(),.\s%]+$/.test(c) ? c : '#26324a'; }
 function handHtml(back){
@@ -2043,11 +2182,11 @@ function handHtml(back){
   const n = 6, step = 10.8, w = 11.7, hh = 16.3;
   for(let i = 0; i < n; i++){
     const off = i - (n - 1) / 2;
-    h += `<div class="card ${back ? 'back' : 'face'}" style="--h:${(i * 57) % 360};width:${vh(w)};height:${vh(hh)};left:${vh(off * step - w / 2)};top:${vh(Math.abs(off) * Math.abs(off) * .35)};transform:rotate(${off * 2}deg)"></div>`;
+    h += `<div class="card ${back ? 'back' : 'face'}" style="width:${vh(w)};height:${vh(hh)};left:${vh(off * step - w / 2)};top:${vh(Math.abs(off) * Math.abs(off) * .35)};transform:rotate(${off * 2}deg)"></div>`;
   }
   return `<div class="pv-hand">${h}</div>`;
 }
-const pilesHtml = () => `<div class="pv-pile" style="right:${vh(11.9)}"><div class="card back"></div><b>40</b></div><div class="pv-pile" style="right:${vh(.8)};--h:20"><div class="card face"></div><b>3</b></div>`;
+const pilesHtml = () => `<div class="pv-pile" style="right:${vh(11.9)}"><div class="card back"></div><b>40</b></div><div class="pv-pile" style="right:${vh(.8)}"><div class="card face"></div><b>3</b></div>`;
 function playerSetup(){
   const mode = P.mode === '2v2' ? '2v2' : '1vAll';
   const nOpp = mode === '2v2' ? 3 : Math.min(4, Math.max(1, parseInt(P.opponents, 10) || 1));
@@ -2073,7 +2212,7 @@ function plsHtml(p, place, mode, count){
   const ctx = {side: opp ? 'opp' : 'me', rev: top, game: fakeGame(opp ? 'opp' : 'me')};
   const sc = boardScale(mode, place, count);
   const tf = `transform:translate(-50%,-50%) scale(${sc})${top ? ' rotate(180deg)' : ''}`;
-  const sar = `<div class="sar${mode === '2v2' ? ' v2' : ''}" style="${tf}"><div class="lbsw" style="height:${vh(boardHeightVh())}">${nodeHtml(SX.layout, ctx, false)}</div>${P.showChrome ? handHtml(opp) + pilesHtml() : ''}</div>`;
+  const sar = `<div class="sar${mode === '2v2' ? ' v2' : ''}" style="${tf}"><div class="lbsw" style="height:${vh(boardHeightVh())}">${nodeHtml(RX.layout, ctx, false)}</div>${P.showChrome ? handHtml(opp) + pilesHtml() : ''}</div>`;
   const pos = p.counter.split(' ');
   const cpos = (pos[0] === 'top' ? `top:${vh(.7)};` : `bottom:${vh(.5)};`) + (pos[1] === 'left' ? `left:${vh(.4)};` : 'right:0;');
   const counter = P.showChrome ? `<div class="pv-counter" style="${cpos}"><div class="nm">${esc(p.label)}</div><div class="val">20</div></div>` : '';
@@ -2089,7 +2228,7 @@ function renderPreview(){
   screen.style.setProperty('--deck-pile-color', cardBackColor());
   const {mode, count, top, bottom} = playerSetup();
   const x = sharedHeight();
-  const shared = SX.sharedZone ? `<div class="common-area" style="height:${vh(x)}">${nodeHtml(SX.sharedZone.layout, {side:'shared', rev:false, game:fakeGame('shared')}, false)}</div>` : '';
+  const shared = RX.sharedZone ? `<div class="common-area" style="height:${vh(x)}">${nodeHtml(RX.sharedZone.layout, {side:'shared', rev:false, game:fakeGame('shared')}, false)}</div>` : '';
   const half = (list, place) => `<div class="tg-half ${place}" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))">${list.map(p => plsHtml(p, place, mode, count)).join('')}</div>`;
   const chat = P.showChrome ? `<div class="pv-chat"><div class="ln" style="width:55%"></div><div class="ln" style="width:80%"></div><div class="bar"></div><div class="ln" style="width:40%"></div><div class="ln" style="width:65%"></div><div class="inp2"></div></div>` : '';
   screen.innerHTML = `<div class="tg-area"><div class="tg-boards">${half(top, 'top')}${shared}${half(bottom, 'bottom')}</div>${chat}</div>`;
@@ -2122,10 +2261,18 @@ function measure(){
 }
 
 /* ---------- Sections builder ---------- */
-function sectionsReady(){ const s = SX.s; return !!(s && isObj(s.layout) && isObj(s.sectionsDict)); }
+function sectionsReady(){ const s = RX.s; return !!(s && isObj(s.layout) && isObj(s.sectionsDict)); }
+function renderNote(hasGp){
+  const note = $('#bnote'), par = hasGp ? extendsOf(U.gp) : null;
+  note.hidden = !par;
+  if(!par) return;
+  const ro = treeRO('layout');
+  note.innerHTML = `<span>Extends <b>${esc(par)}</b>: the preview shows the merged board.${ro ? ` The player board comes from ${esc(par)}.` : ''}</span><span class="grow"></span><button class="btn btn-xs" data-act="gp" data-v="${esc(par)}">Edit ${esc(par)}</button>${ro && RX.layout ? '<button class="btn btn-xs" data-act="ov-layout">Override the board here</button>' : ''}`;
+}
 function renderSections(opts = {}){
   renderGpBars();
   const hasGp = U.gp != null && isObj(S.game.gameplay?.[U.gp]);
+  renderNote(hasGp);
   const ok = hasGp && sectionsReady();
   $('#bld').hidden = !ok;
   $('#bempty').hidden = ok;
@@ -2160,17 +2307,19 @@ function renderBuilderChecks(){
   $('#bchk').innerHTML = list.length ? list.map(([i, k]) => `<div class="iss" data-act="goto" data-k="${k}"><span class="mk ${SEV_CLS[i.sev]}"></span><span class="iss-t">${esc(i.msg)}</span></div>`).join('') : '<p class="muted small">No problems found.</p>';
 }
 function renderLibrary(){
-  const u = usage(), names = Object.keys(SX.sectionsDict);
-  const extra = Object.keys(u).filter(n => !(n in SX.sectionsDict));
+  const u = usage(), dict = RX.sectionsDict, names = Object.keys(dict);
+  const par = extendsOf(U.gp), ro = treeRO(U.tree);
+  const extra = Object.keys(u).filter(n => !(n in dict));
   let h = names.map(nm => {
-    const d = SX.sectionsDict[nm] || {}, c = u[nm] || 0;
-    return `<div class="lib-row${U.selSection === nm ? ' sel' : ''}" draggable="true" data-sec="${esc(nm)}" title="Drag into the layout"><span class="sw" style="--h:${hueOf(nm)}"></span><span class="lbl">${esc(nm)}</span>${isCustom(d) ? '<span class="bdg n">custom</span>' : ''}<span class="bdg ${c ? 'n' : 'w'}">${c ? (c > 1 ? c + '×' : 'placed') : 'not placed'}</span><button class="icon-btn" data-act="place" title="Add to layout" aria-label="Add ${esc(nm)} to layout">+</button></div>`;
+    const d = dict[nm] || {}, c = u[nm] || 0, inh = par && !isObj(SX.sectionsDict[nm]);
+    return `<div class="lib-row${U.selSection === nm ? ' sel' : ''}"${ro ? '' : ' draggable="true"'} data-sec="${esc(nm)}" title="${ro ? esc(nm) : 'Drag into the layout'}"><span class="sw"></span><span class="lbl">${esc(nm)}</span>${inh ? `<span class="bdg n" title="Defined in ${esc(par)}">inherited</span>` : ''}${isCustom(d) ? '<span class="bdg n">custom</span>' : ''}<span class="bdg ${c ? 'n' : 'w'}">${c ? (c > 1 ? c + '×' : 'placed') : 'not placed'}</span>${ro ? '' : `<button class="icon-btn" data-act="place" title="Add to layout" aria-label="Add ${esc(nm)} to layout">+</button>`}</div>`;
   }).join('');
   h += extra.map(nm => BUILTIN[nm]
-    ? `<div class="lib-row missing${U.selSection === nm ? ' sel' : ''}" data-sec="${esc(nm)}"><span class="sw" style="--h:${hueOf(nm)}"></span><span class="lbl">${esc(nm)}</span><span class="bdg i">built-in</span></div>`
-    : `<div class="lib-row missing${U.selSection === nm ? ' sel' : ''}" data-sec="${esc(nm)}"><span class="sw" style="background:var(--err)"></span><span class="lbl">${esc(nm)}</span><span class="bdg e">undefined</span></div>`).join('');
+    ? `<div class="lib-row${U.selSection === nm ? ' sel' : ''}" data-sec="${esc(nm)}"><span class="sw"></span><span class="lbl">${esc(nm)}</span><span class="bdg i">built-in</span></div>`
+    : `<div class="lib-row${U.selSection === nm ? ' sel' : ''}" data-sec="${esc(nm)}"><span class="sw bad"></span><span class="lbl">${esc(nm)}</span><span class="bdg e">undefined</span></div>`).join('');
   $('#lib').innerHTML = h || '<p class="hint">No sections yet. Name your first one below.</p>';
   $('#lib-count').textContent = names.length ? plural(names.length, 'section') : '';
+  $('#lib-hint').textContent = ro ? `This layout comes from ${par}: override it to place sections.` : 'Drag a section into the layout, or press + to add it to the selected row or column.';
 }
 function nodeBadges(n){
   let b = '';
@@ -2180,27 +2329,28 @@ function nodeBadges(n){
   if(isObj(n.style) && Object.keys(n.style).length) b += `<span class="bdg n" title="${esc(JSON.stringify(n.style))}">css</span>`;
   return b;
 }
-function tnHtml(n, isRoot){
+function tnHtml(n, isRoot, ro){
   const sel = n[LBID] === U.selId ? ' sel' : '';
-  const dragAttr = isRoot ? '' : ' draggable="true"';
-  const acts = isRoot ? '' : `<span class="acts"><button class="icon-btn" data-tact="up" title="Move up" aria-label="Move up">↑</button><button class="icon-btn" data-tact="down" title="Move down" aria-label="Move down">↓</button><button class="icon-btn" data-tact="del" title="Delete" aria-label="Delete">✕</button></span>`;
+  const dragAttr = isRoot || ro ? '' : ' draggable="true"';
+  const acts = isRoot || ro ? '' : `<span class="acts"><button class="icon-btn" data-tact="up" title="Move up" aria-label="Move up">↑</button><button class="icon-btn" data-tact="down" title="Move down" aria-label="Move down">↓</button><button class="icon-btn" data-tact="del" title="Delete" aria-label="Delete">✕</button></span>`;
   if(isC(n)){
     const dir = n.direction === 'row' ? 'row' : 'column';
-    const kids = n.content.length ? n.content.map(c => tnHtml(c, false)).join('') : `<div class="tn-empty" data-empty="${n[LBID]}">Drop sections here</div>`;
+    const kids = n.content.length ? n.content.map(c => tnHtml(c, false, ro)).join('') : `<div class="tn-empty" data-empty="${n[LBID]}">${ro ? 'Empty' : 'Drop sections here'}</div>`;
     return `<div class="tn"><div class="tn-row${sel}" data-id="${n[LBID]}"${dragAttr}><span class="ico ${dir}"><i></i><i></i><i></i></span><span class="lbl">${dir === 'row' ? 'Row' : 'Column'}${isRoot ? ' <span class="muted small">root</span>' : ''}</span>${nodeBadges(n)}${acts}</div><div class="tn-kids">${kids}</div></div>`;
   }
   const d = defOf(n.section), known = isObj(d);
-  const builtin = known && !isObj(SX.sectionsDict[n.section]);
-  return `<div class="tn"><div class="tn-row leaf${sel}" data-id="${n[LBID]}"${dragAttr}><span class="sw" style="--h:${hueOf(n.section)}${known ? '' : ';background:var(--err)'}"></span><span class="lbl${known ? '' : ' missing-name'}">${esc(n.section ?? '(no section)')}</span>${builtin ? '<span class="bdg i">built-in</span>' : ''}${nodeBadges(n)}${acts}</div></div>`;
+  const builtin = known && !isObj(RX.sectionsDict[n.section]);
+  return `<div class="tn"><div class="tn-row leaf${sel}" data-id="${n[LBID]}"${dragAttr}><span class="sw${known ? '' : ' bad'}"></span><span class="lbl${known ? '' : ' missing-name'}">${esc(n.section ?? '(no section)')}</span>${builtin ? '<span class="bdg i">built-in</span>' : ''}${nodeBadges(n)}${acts}</div></div>`;
 }
 function renderTree(){
   $$('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tree === U.tree));
-  const shared = U.tree === 'shared';
-  $('#sz-ctl').hidden = !(shared && SX.sharedZone);
-  if(shared && SX.sharedZone){ const inp = $('#sz-h'); if(document.activeElement !== inp){ inp.value = SX.sharedZone.height ?? ''; inp.classList.remove('bad'); } }
+  const shared = U.tree === 'shared', ro = treeRO(U.tree), own = shared && !ro && SX.sharedZone;
+  $('#sz-ctl').hidden = !own;
+  if(own){ const inp = $('#sz-h'); if(document.activeElement !== inp){ inp.value = SX.sharedZone.height ?? ''; inp.classList.remove('bad'); } }
   const root = rootOf(U.tree);
   if(!root){ $('#tree').innerHTML = `<div class="empty-box" style="padding:12px;text-align:left"><p class="small" style="margin-bottom:10px">No shared zone. It sits once in the middle of the screen, between the players, and everyone can put cards in it.</p><button class="btn btn-sm" data-act="mk-shared">${PLUS}Create shared zone</button></div>`; return; }
-  $('#tree').innerHTML = tnHtml(root, true);
+  const roNote = ro ? `<p class="hint" style="margin:0 0 6px">Comes from ${esc(extendsOf(U.gp))}, read only here. <button class="lnk" data-act="${shared ? 'ov-shared' : 'ov-layout'}">Override it here</button></p>` : '';
+  $('#tree').innerHTML = roNote + tnHtml(root, true, ro);
 }
 function renderTools(){
   const res = $('#res');
@@ -2222,7 +2372,7 @@ function nodeInspector(l){
   const np = nodePath(n[LBID]);
   const where = [root ? 'root' : '', l.key === 'shared' ? 'shared zone' : 'player board'].filter(Boolean).join(' · ');
   let h = `<section class="blk"><div class="blk-h"><h3>${c ? (n.direction === 'row' ? 'Row' : 'Column') : 'Placement'}</h3><span class="muted small">${where}</span></div>`;
-  const names = Object.keys(SX.sectionsDict);
+  const names = Object.keys(RX.sectionsDict);
   if(c){
     h += `<div class="fld"><label>Direction</label><div class="seg seg-full"><button class="${n.direction === 'row' ? 'on' : ''}" data-act="n-dir" data-v="row">Row, left to right</button><button class="${n.direction !== 'row' ? 'on' : ''}" data-act="n-dir" data-v="column">Column, top to bottom</button></div></div>`;
     h += `<div class="fld"><label>Add inside</label><div class="irow"><select class="inp inp-sm" id="add-sec">${names.length ? names.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('') : '<option value="">No sections yet</option>'}</select><button class="btn btn-sm" data-act="n-addsec">Add</button></div><div class="irow" style="margin-top:6px"><button class="btn btn-sm" data-act="n-addrow">+ Row</button><button class="btn btn-sm" data-act="n-addcol">+ Column</button></div></div>`;
@@ -2245,7 +2395,9 @@ function sectionInspector(name){
   let nameHint = '';
   if(RESERVED.includes(name)) nameHint = `<span class="warn-tx">Overrides TCG Arena's built-in ${esc(name)} section.</span>`;
   else if(name === 'Mana') nameHint = 'TCG Arena shows an untapped/total count above Mana.';
-  let h = `<section class="blk"><div class="blk-h"><h3><span class="sw" style="--h:${hueOf(name)}"></span>Section</h3><span class="muted small">${placed ? `placed ${placed}×` : 'not placed'}</span></div>`;
+  const par = extendsOf(U.gp), parDef = par ? resolveGp(par).gp?.sections?.sectionsDict?.[name] : null;
+  let h = `<section class="blk"><div class="blk-h"><h3><span class="sw"></span>Section</h3><span class="muted small">${placed ? `placed ${placed}×` : 'not placed'}</span></div>`;
+  if(isObj(parDef)) h += `<p class="hint">Merged with the ${esc(name)} of ${esc(par)}: fields left empty keep its values.</p>`;
   h += `<div class="fld"><label>Name</label><input class="inp inp-sm" data-k="secname" value="${esc(name)}" spellcheck="false">${nameHint ? `<div class="hint">${nameHint}</div>` : ''}</div>`;
   h += F_sel(sp.concat('type'), 'Type', [['custom','Custom UI (blueprint)']], {sm:1, unset:'Cards', rr:1});
   let hHint = custom ? 'Optional for a custom section.' : 'Section height. Cards are as tall as the section.';
@@ -2276,7 +2428,7 @@ function sectionInspector(name){
     h += F_json(sp.concat('blueprint'), 'Blueprint', {rows:10, key:'blueprint', hint:'The UI tree drawn in the preview. Always rendered behind the cards.'});
     h += eventsFld(sp.concat('events'), CUSTOM_EVENTS);
   }
-  h += X_extra(sp, KNOWN_SEC, 'Other properties');
+  h += X_extra(sp, KNOWN_SEC);
   if(!custom) h += `<div class="fld"><label>Cards in preview</label><input class="inp inp-sm" type="number" data-k="pcount" min="0" max="99" value="${previewCount(name)}"><div class="hint">Preview only, not exported.</div></div>`;
   h += `<div class="row-btns" style="margin-top:0"><button class="btn btn-xs" data-act="s-place">Add to layout</button><button class="btn btn-xs btn-dng" data-act="s-del">Delete section</button></div></section>`;
   return h;
@@ -2292,16 +2444,26 @@ function eventsFld(p, names){
 function renderInspector(){
   const l = U.selId ? locate(U.selId) : null;
   if(U.selId && !l) U.selId = null;
-  let h = l ? nodeInspector(l) : '';
+  let h = l ? (editable(l) ? nodeInspector(l) : roNodeHtml(l)) : '';
   const name = U.selSection;
   if(name != null){
     if(isObj(SX.sectionsDict[name])) h += sectionInspector(name);
-    else if(BUILTIN[name]) h += `<section class="blk"><div class="blk-h"><h3><span class="sw" style="--h:${hueOf(name)}"></span>${esc(name)}</h3><span class="muted small">built-in</span></div><p class="hint">TCG Arena's own ${esc(name)} section, used with its default settings.</p><div class="row-btns" style="margin-top:0"><button class="btn btn-xs" data-act="s-override">Override it in sectionsDict</button></div></section>`;
+    else if(isObj(RX.sectionsDict[name])) h += inheritedSectionHtml(name);
+    else if(BUILTIN[name]) h += `<section class="blk"><div class="blk-h"><h3><span class="sw"></span>${esc(name)}</h3><span class="muted small">built-in</span></div><p class="hint">TCG Arena's own ${esc(name)} section, used with its default settings.</p><div class="row-btns" style="margin-top:0"><button class="btn btn-xs" data-act="s-override">Override it in sectionsDict</button></div></section>`;
     else h += `<section class="blk"><div class="blk-h"><h3>Section</h3></div><p class="err-tx small">"${esc(name)}" is placed in the layout but has no entry in sectionsDict.</p><div class="row-btns" style="margin-top:0"><button class="btn btn-xs btn-pri" data-act="s-create">Create its definition</button></div></section>`;
   }
   $('#insp').innerHTML = h || `<div class="empty-insp"><b>Nothing selected.</b><br>Click a section in the preview, a node in the layout tree or a section in the list to edit it.</div>`;
 }
 
+function roNodeHtml(l){
+  const n = l.node, c = isC(n);
+  return `<section class="blk"><div class="blk-h"><h3>${c ? (n.direction === 'row' ? 'Row' : 'Column') : 'Placement'}</h3><span class="muted small">from ${esc(extendsOf(U.gp))}</span></div><p class="hint">This part of the board is inherited and read only here. Override it to change it in this gameplay.</p></section>`;
+}
+function inheritedSectionHtml(name){
+  const d = stripIds(RX.sectionsDict[name]), par = extendsOf(U.gp);
+  const rows = Object.entries(d).map(([k, v]) => `<div class="kvr"><span>${esc(k)}</span><b class="mono" title="${esc(typeof v === 'object' ? JSON.stringify(v) : String(v))}">${esc(typeof v === 'object' ? JSON.stringify(v) : String(v))}</b></div>`).join('');
+  return `<section class="blk"><div class="blk-h"><h3><span class="sw"></span>${esc(name)}</h3><span class="muted small">inherited from ${esc(par)}</span></div><div class="kvl">${rows}</div><div class="row-btns" style="margin-top:0"><button class="btn btn-xs" data-act="ov-sec">Override it in this gameplay</button>${treeRO(U.tree) ? '' : '<button class="btn btn-xs" data-act="s-place">Add to layout</button>'}</div></section>`;
+}
 function mutate(fn, opts = {}){
   commit(fn, {key: opts.key ? 'sx:' + U.gp + ':' + opts.key : null, label: opts.label || 'Edit layout', render: () => renderSections(opts)});
 }
@@ -2319,12 +2481,13 @@ function deleteNode(id){
   U.selSection = null;
 }
 function moveSibling(id, d){
-  const l = locate(id); if(!l || !l.parent) return;
+  const l = locate(id); if(!editable(l) || !l.parent) return;
   const j = l.index + d; if(j < 0 || j >= l.parent.content.length) return;
   mutate(() => { const a = l.parent.content; [a[l.index], a[j]] = [a[j], a[l.index]]; }, {label:'Move node'});
 }
 function addSectionToLayout(name){
-  const key = U.tree === 'shared' && SX.sharedZone ? 'shared' : 'layout';
+  const key = U.tree === 'shared' && rootOf('shared') ? 'shared' : 'layout';
+  if(treeRO(key)){ toast(`This layout comes from ${extendsOf(U.gp)}: override it first`, {type:'err'}); return false; }
   const node = {[LBID]:newId(), section:name};
   const l = U.selId ? locate(U.selId) : null;
   if(l && l.key === key){ if(isC(l.node)) l.node.content.push(node); else insertAt(l.node[LBID], 'after', node); }
@@ -2334,13 +2497,13 @@ function addSectionToLayout(name){
 function nameError(n, old){
   if(!n) return 'Give the section a name.';
   if(/\s/.test(n)) return 'Section names must be one word, without spaces. Use displayedTitle for a spaced label.';
-  if(n !== old && Object.prototype.hasOwnProperty.call(SX.sectionsDict, n)) return `A section named "${n}" already exists.`;
+  if(n !== old && Object.prototype.hasOwnProperty.call(RX.sectionsDict, n)) return `A section named "${n}" already exists.`;
   return null;
 }
 function updateSectionRefs(g, old, nw){
   let n = 0;
   const swap = (o, k) => { if(isObj(o) && o[k] === old){ o[k] = nw; n++; } };
-  const s = g.sections;
+  const s = isObj(g.sections) ? g.sections : {};
   for(const k of ['autoPlayFromHand','autoPlayFromStack']) if(isObj(s[k])) for(const t of Object.keys(s[k])) swap(s[k], t);
   if(Array.isArray(s.categoriesAlreadyOnBoard)) s.categoriesAlreadyOnBoard = s.categoriesAlreadyOnBoard.map(e => { const [c, t] = String(e).split('->'); if(t && t.trim() === old){ n++; return c + '->' + nw; } return e; });
   for(const k of ['tokenForbiddenSections','ownerOnlySections']) if(isObj(s[k]) && old in s[k]){ s[k] = renameKey(s[k], old, nw); n++; }
@@ -2365,7 +2528,7 @@ function renameSection(old, nw, input){
   let refs = 0;
   mutate(() => {
     SX.sectionsDict = renameKey(SX.sectionsDict, old, nw);
-    eachTree(n => { if(!isC(n) && n.section === old) n.section = nw; });
+    for(const key of ['layout','shared']) if(!treeRO(key)) walk(ownRoot(key), n => { if(!isC(n) && n.section === old) n.section = nw; });
     refs = updateSectionRefs(S.game.gameplay[U.gp], old, nw);
     if(old in P.counts){ P.counts[nw] = P.counts[old]; delete P.counts[old]; savePrefs(); }
     U.selSection = nw;
@@ -2386,7 +2549,7 @@ function bindBuilder(){
     const inp = $('#new-sec-name'), name = inp.value.trim(), err = nameError(name);
     if(err){ toast(err, {type:'err'}); inp.classList.add('bad'); return; }
     inp.classList.remove('bad'); inp.value = '';
-    mutate(() => { SX.sectionsDict[name] = NEW_SECTION(); U.selSection = name; U.selId = null; }, {label:'New section'});
+    mutate(() => { ownDict()[name] = NEW_SECTION(); U.selSection = name; U.selId = null; }, {label:'New section'});
     if(RESERVED.includes(name)) toast(`"${name}" overrides a TCG Arena built-in section`);
   });
   $('#new-sec-name').addEventListener('input', e => e.target.classList.remove('bad'));
@@ -2409,6 +2572,7 @@ function bindBuilder(){
     const id = row.dataset.id;
     if(a){
       e.stopPropagation();
+      if(!editable(locate(id))) return;
       if(a.dataset.tact === 'del') mutate(() => deleteNode(id), {label:'Delete node'});
       else moveSibling(id, a.dataset.tact === 'up' ? -1 : 1);
       return;
@@ -2418,7 +2582,7 @@ function bindBuilder(){
   let drag = null;
   const clearDrop = () => $$('.drop-before,.drop-after,.drop-inside').forEach(el => el.classList.remove('drop-before','drop-after','drop-inside'));
   const dropTarget = e => {
-    if(!drag || !(e.target instanceof Element)) return null;
+    if(!drag || !(e.target instanceof Element) || treeRO(U.tree)) return null;
     const root = rootOf(U.tree); if(!root) return null;
     let t;
     const empty = e.target.closest('.tn-empty');
@@ -2435,8 +2599,8 @@ function bindBuilder(){
     if(drag.kind === 'node'){ const dl = locate(drag.id); if(!dl || dl.key !== U.tree || contains(dl.node, t.id)) return null; }
     return t;
   };
-  const bleft = $('.bleft');
-  bleft.addEventListener('dragstart', e => {
+  const bld = $('#bld');
+  bld.addEventListener('dragstart', e => {
     if(!(e.target instanceof Element)) return;
     const row = e.target.closest('.tn-row[draggable="true"]'), lib = e.target.closest('.lib-row[draggable="true"]');
     if(row){ drag = {kind:'node', id:row.dataset.id}; row.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; }
@@ -2444,7 +2608,7 @@ function bindBuilder(){
     else return;
     try { e.dataTransfer.setData('text/x-tcga', drag.kind); } catch(x){}
   });
-  bleft.addEventListener('dragend', () => { drag = null; clearDrop(); $$('.dragging').forEach(el => el.classList.remove('dragging')); });
+  bld.addEventListener('dragend', () => { drag = null; clearDrop(); $$('.dragging').forEach(el => el.classList.remove('dragging')); });
   const pane = $('#tree').closest('.bpane');
   pane.addEventListener('dragover', e => { const t = dropTarget(e); clearDrop(); if(!t) return; e.preventDefault(); e.dataTransfer.dropEffect = drag.kind === 'node' ? 'move' : 'copy'; t.el.classList.add('drop-' + t.pos); });
   pane.addEventListener('dragleave', e => { if(!pane.contains(e.relatedTarget)) clearDrop(); });
@@ -2474,14 +2638,47 @@ function bindBuilder(){
 /* ---------- JSON panel ---------- */
 const LH = 18;
 const panels = [];
-function scopePath(){
-  if(P.json.scope === 'file') return [];
+const GP_BOARD = [['sections','layout'], ['sections','sharedZone'], ['sections','sectionsDict']];
+function scopeInfo(){
+  const file = {base:[], ex:[], label:S.meta.fileName};
+  if(P.json.scope === 'file') return file;
+  const gpOk = U.gp != null && isObj(S.game.gameplay?.[U.gp]);
   switch(U.tab){
-    case 'deck': return ['deckBuilding'];
-    case 'gameplay': return U.gp != null && isObj(S.game.gameplay?.[U.gp]) ? ['gameplay', U.gp] : [];
-    case 'sections': return U.gp != null && isObj(S.game.gameplay?.[U.gp]?.sections) ? ['gameplay', U.gp, 'sections'] : [];
-    default: return [];
+    case 'general': return {base:[], ex:[['deckBuilding'], ['gameplay']], label:'Top level, without deckBuilding and gameplay'};
+    case 'deck': return {base:['deckBuilding'], ex:[], label:'deckBuilding'};
+    case 'gameplay': return gpOk ? {base:['gameplay', U.gp], ex:GP_BOARD, label:`gameplay › ${U.gp}, without the board`} : file;
+    case 'sections': return gpOk && isObj(S.game.gameplay[U.gp].sections) ? {base:['gameplay', U.gp, 'sections'], ex:[], label:`gameplay › ${U.gp} › sections`} : file;
+    default: return file;
   }
+}
+function splitEx(ex){
+  const direct = new Set(), nested = {};
+  for(const p of ex){ if(p.length === 1) direct.add(p[0]); else (nested[p[0]] ||= []).push(p.slice(1)); }
+  return {direct, nested};
+}
+function makeView(v, ex){
+  if(!ex.length || !isObj(v)) return v;
+  const {direct, nested} = splitEx(ex), out = {};
+  for(const [k, x] of Object.entries(v)){
+    if(direct.has(k)) continue;
+    if(nested[k] && isObj(x)){ const sub = makeView(x, nested[k]); if(Object.keys(sub).length || !Object.keys(x).length) out[k] = sub; }
+    else out[k] = x;
+  }
+  return out;
+}
+function mergeView(orig, view, ex){
+  if(!ex.length || !isObj(orig) || !isObj(view)) return view;
+  const {direct, nested} = splitEx(ex), out = {};
+  for(const k of Object.keys(orig)){
+    if(direct.has(k)) out[k] = orig[k];
+    else if(nested[k] && isObj(orig[k]) && (!(k in view) || isObj(view[k]))){
+      const m = mergeView(orig[k], k in view ? view[k] : {}, nested[k]);
+      if(k in view || Object.keys(m).length) out[k] = m;
+    }
+    else if(k in view) out[k] = view[k];
+  }
+  for(const k of Object.keys(view)) if(!(k in out) && !direct.has(k)) out[k] = view[k];
+  return out;
 }
 const TOK = /("(?:[^"\\]|\\.)*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b|([{}\[\],])/g;
 function hlLine(s){
@@ -2500,20 +2697,19 @@ function hlLine(s){
 function mountPanel(root, doc, popped){
   root.classList.add('jp');
   root.innerHTML = `<div class="jp-h"><b>JSON</b><select class="inp inp-sm jp-scope" aria-label="What the panel shows"><option value="tab">Current tab</option><option value="file">Whole file</option></select><span class="jp-path mono"></span><span class="grow"></span>${popped ? '<button class="btn btn-xs btn-ghost" data-jp="dock">Dock back</button>' : `<div class="seg" role="group" aria-label="Dock position"><button data-jp="right" title="Dock to the right">Right</button><button data-jp="bottom" title="Dock to the bottom">Bottom</button></div>${embedded ? '' : '<button class="btn btn-xs btn-ghost" data-jp="pop" title="Open in a separate window">Pop out</button>'}<button class="m-x" data-jp="close" aria-label="Close the JSON panel">×</button>`}</div>
-    <div class="jp-body"><pre class="jp-gut" aria-hidden="true"></pre><div class="jp-code"><div class="jp-bands"><div class="jp-bi"></div></div><pre class="jp-pre" aria-hidden="true"></pre><textarea class="jp-ta" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="JSON of the game file"></textarea></div></div>
+    <div class="jp-body"><div class="jp-gut" aria-hidden="true"><pre class="jp-gn"></pre></div><div class="jp-code"><div class="jp-bands"><div class="jp-bi"></div></div><pre class="jp-pre" aria-hidden="true"></pre><textarea class="jp-ta" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="JSON of the game file"></textarea></div></div>
     <div class="jp-foot"><span class="jp-st"></span><span class="grow"></span><button class="btn btn-xs btn-ghost" data-jp="format" title="Rewrite the text from the current data">Reformat</button><button class="btn btn-xs btn-ghost" data-jp="copy">Copy</button></div>`;
-  const pnl = {root, doc, popped, ta:$('.jp-ta', root), pre:$('.jp-pre', root), gut:$('.jp-gut', root), bands:$('.jp-bi', root), st:$('.jp-st', root), scope:$('.jp-scope', root), path:$('.jp-path', root), base:[], map:new Map(), dirty:false, err:null, lines:0, lastSel:null};
-  const hl = debounce(() => paintPanel(pnl), 40);
+  const pnl = {root, doc, popped, ta:$('.jp-ta', root), pre:$('.jp-pre', root), gn:$('.jp-gn', root), bands:$('.jp-bi', root), st:$('.jp-st', root), scope:$('.jp-scope', root), path:$('.jp-path', root), base:[], ex:[], map:new Map(), hc:new Map(), lines:[''], dirty:false, err:null, lastSel:null};
   const apply = debounce(() => applyPanel(pnl), 450);
   pnl.apply = apply;
-  pnl.ta.addEventListener('input', () => { pnl.dirty = true; hl(); apply(); });
-  pnl.ta.addEventListener('scroll', () => syncScroll(pnl));
+  pnl.ta.addEventListener('input', () => { pnl.dirty = true; paintPanel(pnl); apply(); });
+  pnl.ta.addEventListener('scroll', () => paintVisible(pnl));
   pnl.ta.addEventListener('blur', () => { if(pnl.dirty){ apply.flush(); } if(!pnl.err){ pnl.dirty = false; refreshPanel(pnl); } });
   pnl.ta.addEventListener('keydown', e => {
     if(e.key === 'Tab' && !e.ctrlKey && !e.metaKey){
       e.preventDefault();
-      const t = pnl.ta, s = t.selectionStart, en = t.selectionEnd, ind = indentOf() || '  ';
-      t.setRangeText(ind, s, en, 'end');
+      const t = pnl.ta, st = t.selectionStart, en = t.selectionEnd, ind = indentOf() || '  ';
+      t.setRangeText(ind, st, en, 'end');
       t.dispatchEvent(new Event('input'));
     }
     if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); apply.flush(); exportDownload(); }
@@ -2529,25 +2725,42 @@ function mountPanel(root, doc, popped){
     else if(a === 'format'){ pnl.dirty = false; refreshPanel(pnl, true); }
     else if(a === 'copy'){ copyText(pnl.ta.value, 'JSON copied to the clipboard', pnl.doc); }
   });
+  const RO = (doc.defaultView || window).ResizeObserver;
+  if(RO) new RO(() => paintVisible(pnl)).observe(pnl.ta);
   panels.push(pnl);
   return pnl;
 }
-function syncScroll(pnl){
-  const t = pnl.ta;
-  pnl.pre.scrollTop = t.scrollTop; pnl.pre.scrollLeft = t.scrollLeft;
-  pnl.gut.scrollTop = t.scrollTop;
-  pnl.bands.style.transform = `translateY(${-t.scrollTop}px)`;
+function hlCached(pnl, line){
+  let h = pnl.hc.get(line);
+  if(h === undefined){
+    h = hlLine(line);
+    if(pnl.hc.size > 6000) pnl.hc.clear();
+    pnl.hc.set(line, h);
+  }
+  return h;
+}
+function paintVisible(pnl){
+  const t = pnl.ta, L = pnl.lines, top = t.scrollTop, h = t.clientHeight || 800;
+  const a = Math.max(0, Math.floor((top - 8) / LH) - 6), b = Math.min(L.length, Math.ceil((top + h) / LH) + 6);
+  let code = '', gut = '';
+  for(let i = a; i < b; i++){ code += hlCached(pnl, L[i]) + '\n'; gut += (i + 1) + '\n'; }
+  pnl.pre.innerHTML = code;
+  pnl.gn.textContent = gut;
+  const y = a * LH - top;
+  pnl.pre.style.transform = `translate(${-t.scrollLeft}px,${y}px)`;
+  pnl.gn.style.transform = `translateY(${y}px)`;
+  pnl.bands.style.transform = `translateY(${-top}px)`;
 }
 function refreshPanel(pnl, force){
   if(!S) return;
-  const base = scopePath();
-  const changedBase = !sameP(base, pnl.base);
-  pnl.base = base;
+  const sc = scopeInfo(), base = sc.base;
+  const changedBase = !sameP(base, pnl.base) || pstr(sc.ex) !== pstr(pnl.ex);
+  pnl.base = base; pnl.ex = sc.ex;
   pnl.scope.value = P.json.scope;
-  pnl.path.textContent = base.length ? base.join(' › ') : S.meta.fileName;
+  pnl.path.textContent = sc.label; pnl.path.title = sc.label;
   const focused = pnl.doc.activeElement === pnl.ta;
   if(pnl.dirty && focused && !force && !changedBase) return;
-  const v = base.length ? getAt(S.game, base) : S.game;
+  const v = makeView(base.length ? getAt(S.game, base) : S.game, sc.ex);
   const r = v === undefined ? {text:'', map:new Map()} : fmtJSON(v, indentOf() || '  ', base);
   pnl.map = r.map;
   if(pnl.ta.value !== r.text){
@@ -2560,20 +2773,15 @@ function refreshPanel(pnl, force){
   highlightPanel(pnl, changedBase || force);
 }
 function paintPanel(pnl){
-  const lines = pnl.ta.value.split('\n');
-  pnl.lines = lines.length;
-  pnl.pre.innerHTML = lines.map(hlLine).join('\n') + '\n\n';
-  let g = '';
-  for(let i = 1; i <= lines.length; i++) g += i + '\n';
-  pnl.gut.textContent = g + '\n';
-  syncScroll(pnl);
+  pnl.lines = pnl.ta.value.split('\n');
+  paintVisible(pnl);
   paintStatus(pnl);
   paintBands(pnl);
 }
 function paintStatus(pnl){
   if(pnl.err){ pnl.st.textContent = `Line ${pnl.err.line}, column ${pnl.err.col}: ${pnl.err.msg}`; pnl.st.className = 'jp-st err'; return; }
   pnl.st.className = 'jp-st';
-  pnl.st.textContent = (pnl.dirty ? 'Editing… ' : '') + plural(pnl.lines, 'line') + ' · ' + (pnl.dirty ? 'applied as you type' : 'live');
+  pnl.st.textContent = (pnl.dirty ? 'Editing… ' : '') + plural(pnl.lines.length, 'line') + ' · ' + (pnl.dirty ? 'applied as you type' : 'live');
 }
 function paintBands(pnl){
   let h = '';
@@ -2598,7 +2806,7 @@ function highlightPanel(pnl, scroll){
     const t = pnl.ta, top = 8 + sel[0] * LH, bottom = 8 + (sel[1] + 1) * LH;
     if(top < t.scrollTop || top > t.scrollTop + t.clientHeight - LH * 2) t.scrollTop = Math.max(0, top - Math.min(80, t.clientHeight / 4));
     else if(bottom > t.scrollTop + t.clientHeight && sel[1] - sel[0] < t.clientHeight / LH) t.scrollTop = bottom - t.clientHeight + LH;
-    syncScroll(pnl);
+    paintVisible(pnl);
   }
 }
 function highlightPanels(scroll){ for(const p of panels) highlightPanel(p, scroll); }
@@ -2620,14 +2828,16 @@ function applyPanel(pnl){
       return;
     }
   }
-  const base = pnl.base;
+  const base = pnl.base, ex = pnl.ex || [];
+  if(v === undefined && ex.length) v = {};
   if(!base.length && !isObj(v)){ pnl.err = {line:1, col:1, msg:'The game file must be a JSON object.'}; paintStatus(pnl); paintBands(pnl); return; }
   pnl.err = null;
   const old = base.length ? getAt(S.game, base) : S.game;
-  if(JSON.stringify(stripIds(old)) === JSON.stringify(v)){ paintStatus(pnl); paintBands(pnl); return; }
+  if(JSON.stringify(stripIds(makeView(old, ex))) === JSON.stringify(v)){ paintStatus(pnl); paintBands(pnl); return; }
+  const next = mergeView(old, v, ex);
   commit(() => {
-    copyIds(old, v);
-    if(!base.length) S.game = v; else setAt(S.game, base, v);
+    copyIds(old, next);
+    if(!base.length) S.game = next; else setAt(S.game, base, next);
     ensureIds();
   }, {key:'json:' + pstr(base), label:'Edit JSON'});
   if(U.selId && !locate(U.selId)) U.selId = null;
@@ -2648,9 +2858,14 @@ function layoutDock(){
   dock.hidden = !show; rsz.hidden = !show;
   $('#b-json').classList.toggle('on', P.json.open || !!P.json.popped);
   $$('#jdock [data-jp="right"],#jdock [data-jp="bottom"]').forEach(b => b.classList.toggle('on', b.dataset.jp === P.json.dock));
-  if(P.json.dock === 'bottom'){ dock.style.width = ''; dock.style.height = Math.max(140, P.json.h) + 'px'; }
-  else { dock.style.height = ''; dock.style.width = Math.max(260, P.json.w) + 'px'; }
+  layoutDockSize();
   if(show) refreshPanel(panels[0], true);
+}
+const dockFrac = k => Math.min(0.85, Math.max(0.15, Number(P.json[k]) || (k === 'frac' ? 0.5 : 0.42)));
+function layoutDockSize(){
+  const dock = $('#jdock');
+  if(P.json.dock === 'bottom'){ dock.style.width = ''; dock.style.height = dockFrac('hfrac') * 100 + '%'; }
+  else { dock.style.height = ''; dock.style.width = dockFrac('frac') * 100 + '%'; }
   if(U.tab === 'sections') requestAnimationFrame(fit);
 }
 function popOut(){
@@ -2676,10 +2891,11 @@ function popOut(){
 }
 function bindDockResize(){
   const r = $('#jrsz');
-  let x0 = 0, y0 = 0, w0 = 0, h0 = 0;
   const move = e => {
-    if(P.json.dock === 'bottom') P.json.h = Math.min(window.innerHeight - 200, Math.max(140, h0 - (e.clientY - y0)));
-    else P.json.w = Math.min(window.innerWidth - 360, Math.max(260, w0 - (e.clientX - x0)));
+    const b = $('#work').getBoundingClientRect();
+    if(P.json.dock === 'bottom') P.json.hfrac = (b.bottom - e.clientY) / b.height;
+    else P.json.frac = (b.right - e.clientX) / b.width;
+    P.json.frac = dockFrac('frac'); P.json.hfrac = dockFrac('hfrac');
     layoutDockSize();
   };
   const end = e => {
@@ -2691,18 +2907,21 @@ function bindDockResize(){
   r.addEventListener('pointerdown', e => {
     if(e.button !== 0) return;
     e.preventDefault();
-    x0 = e.clientX; y0 = e.clientY;
-    const b = $('#jdock').getBoundingClientRect(); w0 = b.width; h0 = b.height;
     r.setPointerCapture(e.pointerId);
     r.classList.add('on'); document.body.classList.add('resizing'); if(P.json.dock === 'bottom') document.body.classList.add('rows');
     r.addEventListener('pointermove', move); r.addEventListener('pointerup', end); r.addEventListener('pointercancel', end);
   });
-  r.addEventListener('dblclick', () => { P.json.w = 460; P.json.h = 300; layoutDockSize(); savePrefs(); });
-}
-function layoutDockSize(){
-  const dock = $('#jdock');
-  if(P.json.dock === 'bottom') dock.style.height = P.json.h + 'px'; else dock.style.width = P.json.w + 'px';
-  if(U.tab === 'sections') fit();
+  r.addEventListener('dblclick', () => { P.json.frac = 0.5; P.json.hfrac = 0.42; layoutDockSize(); savePrefs(); });
+  r.addEventListener('keydown', e => {
+    const bottom = P.json.dock === 'bottom', k = bottom ? 'hfrac' : 'frac', step = e.shiftKey ? 0.1 : 0.02;
+    const grow = bottom ? 'ArrowUp' : 'ArrowLeft', shrink = bottom ? 'ArrowDown' : 'ArrowRight';
+    if(e.key === grow) P.json[k] = dockFrac(k) + step;
+    else if(e.key === shrink) P.json[k] = dockFrac(k) - step;
+    else return;
+    e.preventDefault();
+    P.json[k] = dockFrac(k);
+    layoutDockSize(); savePrefs();
+  });
 }
 
 /* ---------- Import and export ---------- */
@@ -2722,7 +2941,7 @@ function templateGame(){
     cards:{dataUrl:'', cardBack:''}
   };
 }
-function resetSession(){ H.undo.length = 0; H.redo.length = 0; H.lastKey = null; Object.assign(U, {gp:null, tree:'layout', selId:null, selSection:null, metrics:null, focusPath:null}); }
+function resetSession(){ REV++; H.undo.length = 0; H.redo.length = 0; H.lastKey = null; Object.assign(U, {gp:null, tree:'layout', selId:null, selSection:null, metrics:null, focusPath:null}); }
 function loadGame(game, src, indent){
   const ex = src.source ? RECENTS.find(r => r.source === src.source) : null;
   const dirty = ex && (S && S.key === ex.id ? isDirtyMeta(S.meta) : isDirtyMeta(ex));
@@ -2982,6 +3201,7 @@ const ACT = {
     if(isObj(cur) && k in cur){ toast(`"${k}" already exists`, {type:'err'}); return; }
     commit(() => setAt(S.game, p.concat(k), JSON.parse(b.dataset.def)), {label:'Add ' + k});
     renderView();
+    $(`.view.on [data-k=mapnew][data-p="${CSS.escape(b.dataset.p)}"]`)?.focus({preventScroll:true});
   },
   'map-del': b => {
     const p = JSON.parse(b.dataset.p), k = b.dataset.key;
@@ -2996,10 +3216,10 @@ const ACT = {
     const inp = $('#new-rs'), k = inp.value.trim();
     if(!k){ inp.classList.add('bad'); return; }
     if(isObj(S.game.deckBuilding?.deckRulesets) && k in S.game.deckBuilding.deckRulesets){ toast(`"${k}" already exists`, {type:'err'}); return; }
-    commit(() => setAt(S.game, ['deckBuilding','deckRulesets',k], {checkCardLegality:true, general:{min:40}}), {label:'Add ruleset'});
+    commit(() => setAt(S.game, ['deckBuilding','deckRulesets',k], {general:{min:40}}), {label:'Add ruleset'});
     renderView();
   },
-  'gp': b => { U.gp = b.dataset.v; U.selId = null; U.selSection = null; renderView(); },
+  'gp': b => { saveScroll(); U.gp = b.dataset.v; U.selId = null; U.selSection = null; renderView({restore:true}); },
   'gp-new': () => gpNew(),
   'gp-ren': () => gpRename(),
   'gp-dup': () => gpDuplicate(),
@@ -3019,23 +3239,26 @@ const ACT = {
     renderView();
   },
   'mk-sections': () => { commit(() => { const g = S.game.gameplay[U.gp]; if(!isObj(g.sections)) g.sections = {}; if(!isObj(g.sections.layout)) g.sections.layout = emptyCol(); if(!isObj(g.sections.sectionsDict)) g.sections.sectionsDict = {}; }, {label:'Create sections'}); renderView(); },
-  'mk-shared': () => mutate(() => { SX.s.sharedZone = {height:12, layout:{[LBID]:newId(), direction:'row', content:[]}}; U.selId = SX.sharedZone.layout[LBID]; U.selSection = null; }, {label:'Create shared zone'}),
-  'n-dir': b => { const l = locate(U.selId); if(l) mutate(() => { l.node.direction = b.dataset.v; }, {label:'Change direction'}); },
-  'n-addsec': () => { const l = locate(U.selId), v = $('#add-sec')?.value; if(!v || !l) return; mutate(() => { const nn = {[LBID]:newId(), section:v}; l.node.content.push(nn); U.selId = nn[LBID]; U.selSection = v; }, {label:'Add to layout'}); },
+  'mk-shared': () => mutate(() => { ownSections().sharedZone = {height:12, layout:{[LBID]:newId(), direction:'row', content:[]}}; U.selId = SX.sharedZone.layout[LBID]; U.selSection = null; }, {label:'Create shared zone'}),
+  'ov-layout': () => { const r = RX.layout; if(!r) return; mutate(() => { ownSections().layout = withIds(stripIds(r)); U.selId = null; U.selSection = null; U.tree = 'layout'; }, {label:'Override the board'}); },
+  'ov-shared': () => { const r = RX.sharedZone; if(!r) return; mutate(() => { const z = stripIds(r); if(isObj(z.layout)) withIds(z.layout); ownSections().sharedZone = z; U.selId = null; U.selSection = null; U.tree = 'shared'; }, {label:'Override the shared zone'}); },
+  'ov-sec': () => { const name = U.selSection, d = name != null ? RX.sectionsDict[name] : null; if(!isObj(d)) return; mutate(() => { ownDict()[name] = stripIds(d); }, {label:'Override section'}); },
+  'n-dir': b => { const l = locate(U.selId); if(editable(l)) mutate(() => { l.node.direction = b.dataset.v; }, {label:'Change direction'}); },
+  'n-addsec': () => { const l = locate(U.selId), v = $('#add-sec')?.value; if(!v || !editable(l)) return; mutate(() => { const nn = {[LBID]:newId(), section:v}; l.node.content.push(nn); U.selId = nn[LBID]; U.selSection = v; }, {label:'Add to layout'}); },
   'n-addrow': () => ACT['n-addbox']('row'),
   'n-addcol': () => ACT['n-addbox']('column'),
-  'n-addbox': dir => { const l = locate(U.selId); if(l) mutate(() => { const nn = {[LBID]:newId(), direction:dir, content:[]}; l.node.content.push(nn); U.selId = nn[LBID]; U.selSection = null; }, {label:'Add ' + dir}); },
-  'n-wrap': b => { const l = locate(U.selId); if(l) mutate(() => { const w = {[LBID]:newId(), direction:b.dataset.v, content:[l.node]}; replaceAt(l, w); U.selId = w[LBID]; U.selSection = null; }, {label:'Wrap in ' + b.dataset.v}); },
-  'n-unwrap': () => { const l = locate(U.selId); if(l) mutate(() => {
+  'n-addbox': dir => { const l = locate(U.selId); if(editable(l)) mutate(() => { const nn = {[LBID]:newId(), direction:dir, content:[]}; l.node.content.push(nn); U.selId = nn[LBID]; U.selSection = null; }, {label:'Add ' + dir}); },
+  'n-wrap': b => { const l = locate(U.selId); if(editable(l)) mutate(() => { const w = {[LBID]:newId(), direction:b.dataset.v, content:[l.node]}; replaceAt(l, w); U.selId = w[LBID]; U.selSection = null; }, {label:'Wrap in ' + b.dataset.v}); },
+  'n-unwrap': () => { const l = locate(U.selId); if(editable(l)) mutate(() => {
     const kids = l.node.content;
     if(l.parent){ l.parent.content.splice(l.index, 1, ...kids); U.selId = kids[0] ? kids[0][LBID] : l.parent[LBID]; }
     else if(kids.length === 1){ replaceAt(l, kids[0]); U.selId = kids[0][LBID]; }
     const s = locate(U.selId); U.selSection = s && !isC(s.node) ? s.node.section : null;
   }, {label:'Unwrap'}); },
-  'n-dup': () => { const l = locate(U.selId); if(l && l.parent) mutate(() => { const c = withIds(stripIds(l.node)); l.parent.content.splice(l.index + 1, 0, c); U.selId = c[LBID]; }, {label:'Duplicate node'}); },
-  'n-del': () => { const l = locate(U.selId); if(l) mutate(() => deleteNode(l.node[LBID]), {label:'Delete node'}); },
-  'n-opt': b => { const l = locate(U.selId); if(l) mutate(() => { if(b.checked) l.node.optional = {key:'Option'}; else delete l.node.optional; }, {label:'Optional node'}); },
-  'n-sym': b => { const l = locate(U.selId); if(l) mutate(() => { delete l.node.isSymetricalForOpponents; if(b.checked) l.node.isSymmetricalForOpponents = true; else delete l.node.isSymmetricalForOpponents; }, {label:'Symmetrical node'}); },
+  'n-dup': () => { const l = locate(U.selId); if(editable(l) && l.parent) mutate(() => { const c = withIds(stripIds(l.node)); l.parent.content.splice(l.index + 1, 0, c); U.selId = c[LBID]; }, {label:'Duplicate node'}); },
+  'n-del': () => { const l = locate(U.selId); if(editable(l)) mutate(() => deleteNode(l.node[LBID]), {label:'Delete node'}); },
+  'n-opt': b => { const l = locate(U.selId); if(editable(l)) mutate(() => { if(b.checked) l.node.optional = {key:'Option'}; else delete l.node.optional; }, {label:'Optional node'}); },
+  'n-sym': b => { const l = locate(U.selId); if(editable(l)) mutate(() => { delete l.node.isSymetricalForOpponents; if(b.checked) l.node.isSymmetricalForOpponents = true; else delete l.node.isSymmetricalForOpponents; }, {label:'Symmetrical node'}); },
   's-convert': () => { const d = SX.sectionsDict[U.selSection]; if(isObj(d) && LEGACY_SIZES[d.height] != null) mutate(() => { d.height = LEGACY_SIZES[d.height]; }, {label:'Convert height'}); },
   's-lock': b => {
     const d = SX.sectionsDict[U.selSection]; if(!isObj(d)) return;
@@ -3052,13 +3275,13 @@ const ACT = {
     const name = U.selSection; if(name == null) return;
     const n = placements(name).length;
     confirmModal(`Delete the section ${name}?`, n ? `It is placed ${n}× in the layout: those placements are removed too. You can undo this.` : 'You can undo this.', 'Delete section', () => mutate(() => {
-      for(const p of placements(name)){ const pl = locate(p.id); if(!pl) continue; if(pl.parent) pl.parent.content.splice(pl.index, 1); else replaceAt(pl, emptyCol()); }
+      for(const p of placements(name)){ const pl = locate(p.id); if(!editable(pl)) continue; if(pl.parent) pl.parent.content.splice(pl.index, 1); else replaceAt(pl, emptyCol()); }
       delete SX.sectionsDict[name]; delete P.counts[name];
       U.selSection = null; U.selId = null;
     }, {label:'Delete section'}));
   },
-  's-create': () => { if(U.selSection != null) mutate(() => { SX.sectionsDict[U.selSection] = NEW_SECTION(); }, {label:'Create section'}); },
-  's-override': () => { const name = U.selSection; if(name != null && BUILTIN[name]) mutate(() => { const d = clone(BUILTIN[name]); if(typeof d.height === 'string') d.height = LEGACY_SIZES[d.height]; SX.sectionsDict[name] = d; }, {label:'Override built-in section'}); },
+  's-create': () => { if(U.selSection != null) mutate(() => { ownDict()[U.selSection] = NEW_SECTION(); }, {label:'Create section'}); },
+  's-override': () => { const name = U.selSection; if(name != null && BUILTIN[name]) mutate(() => { const d = clone(BUILTIN[name]); if(typeof d.height === 'string') d.height = LEGACY_SIZES[d.height]; ownDict()[name] = d; }, {label:'Override built-in section'}); },
   'ev-del': b => { const p = JSON.parse(b.dataset.p), k = b.dataset.key; commit(() => { const o = getAt(S.game, p); if(!isObj(o)) return false; delete o[k]; if(!Object.keys(o).length) setAt(S.game, p, undefined); }, {label:'Remove event'}); renderView(); },
   'prefs-reset': () => { const keep = {json:P.json, counts:P.counts, optOn:P.optOn}; P = {...clone(DEFAULT_PREFS), ...keep}; savePrefs(); renderSettings(); },
   'forget-current': () => confirmModal('Remove this game from this browser?', 'Its saved copy is deleted and it leaves your recent games. Export it first if you need it.', 'Remove', async () => {
@@ -3128,7 +3351,7 @@ document.addEventListener('keydown', e => {
   if(mod && key === 's'){ e.preventDefault(); exportDownload(); return; }
   if(mod && key === 'z' && !typing){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if(mod && key === 'y' && !typing){ e.preventDefault(); redo(); return; }
-  if(!typing && U.tab === 'sections' && U.selId && (e.key === 'Delete' || e.key === 'Backspace')){ e.preventDefault(); mutate(() => deleteNode(U.selId), {label:'Delete node'}); return; }
+  if(!typing && U.tab === 'sections' && U.selId && (e.key === 'Delete' || e.key === 'Backspace')){ e.preventDefault(); if(editable(locate(U.selId))) mutate(() => deleteNode(U.selId), {label:'Delete node'}); return; }
   if(t.dataset?.k === 'tag' && (e.key === 'Enter' || e.key === ',')){ e.preventDefault(); addTag(t); return; }
   if(t.dataset?.k === 'tag' && e.key === 'Backspace' && t.value === ''){
     const p = JSON.parse(t.dataset.p), cur = getAt(S.game, p);

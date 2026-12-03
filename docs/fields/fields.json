@@ -138,13 +138,6 @@
     "description": "Construction rules referenced by one or more formats.",
     "fields": [
       {
-        "name": "checkCardLegality",
-        "type": "boolean",
-        "required": false,
-        "description": "If true, checks that every card carries the format's legalityCode.",
-        "example": "true"
-      },
-      {
         "name": "general.min / max",
         "type": "number",
         "required": false,
