@@ -200,8 +200,23 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .hint{font-size:12px;color:var(--tx3)}
 .irow{display:flex;gap:6px;align-items:center}
 .irow>.inp{flex:1}
-.uthumb{width:24px;height:32px;flex:none;object-fit:cover;border-radius:2px;background:var(--bs-body-bg)}
-.uthumb.broken{visibility:hidden}
+.imgstrip{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin-top:8px;--pvh:72px}
+.imgstrip:empty{display:none}
+.imgstrip[data-pv="one"]{--pvh:110px}
+.imgpv{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:zoom-in}
+.imgpv img{display:block;height:var(--pvh);width:auto;max-width:100%;object-fit:contain;border-radius:4px;outline:1px solid var(--line);background:var(--bs-body-bg)}
+.imgpv:hover img,.imgpv:focus-visible img{outline:2px solid var(--main-color)}
+.imgpv-cap{max-width:100%;font-size:11.5px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imgpv-err{display:none;align-items:center;height:var(--pvh);padding:0 12px;border:1px dashed var(--line2);border-radius:4px;font-size:12px;color:var(--tx3)}
+.imgpv.broken{cursor:default}
+.imgpv.broken img{display:none}
+.imgpv.broken .imgpv-err{display:flex}
+.mback.lb{align-items:center;padding:24px;background:rgba(10,10,14,.9)}
+.lb-fig{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;max-height:100%;margin:0}
+.lb-fig img{display:block;max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;border-radius:4px;box-shadow:0 2rem 3rem rgba(0,0,0,.7);cursor:zoom-out}
+.lb-cap{display:flex;align-items:center;gap:12px;max-width:min(92vw,900px);font-size:12px;color:var(--tx2)}
+.lb-cap .mono{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:all}
+.lb-cap .lb-dim{flex:none;color:var(--tx)}
 .row-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
 .items{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
 .item{background:var(--app-bg);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 12px;scroll-margin-top:52px}
@@ -1394,12 +1409,41 @@ const scheduleValidate = debounce(() => {
 function fld(p, label, ctrl, o = {}){
   return `<div class="fld${o.wide ? ' wide' : ''}" data-fp="${pk(p)}"><label>${label}${o.req ? REQ : ''}${o.key ? ` <span class="ty">${esc(o.key)}</span>` : ''}</label>${ctrl}${o.hint ? `<div class="hint">${o.hint}</div>` : ''}</div>`;
 }
+/* Image previews under URL fields: fixed height, natural width, click to enlarge */
+const imgPv = (src, cap) => `<button type="button" class="imgpv" data-act="img-view" data-src="${esc(src)}" title="Click to enlarge"><img src="${esc(src)}" alt="" data-thumb><span class="imgpv-err">Can't load this image</span>${cap ? `<span class="imgpv-cap">${esc(cap)}</span>` : ''}</button>`;
+function pvItems(kind, v){
+  const ok = x => typeof x === 'string' && x.trim() !== '';
+  if(kind === 'one') return ok(v) ? [[v.trim(), '']] : [];
+  if(kind === 'list') return Array.isArray(v) ? v.filter(ok).map(x => [x.trim(), '']) : [];
+  return isObj(v) ? Object.entries(v).filter(([, x]) => ok(x)).map(([k, x]) => [x.trim(), k]) : [];
+}
+const pvSlot = (kind, v) => `<div class="imgstrip" data-pv="${kind}">${pvItems(kind, v).map(([src, cap]) => imgPv(src, cap)).join('')}</div>`;
+function refreshPv(el){
+  const f = el.closest('.fld'), slot = f && f.querySelector('[data-pv]');
+  if(!slot) return;
+  clearTimeout(f._pvT);
+  f._pvT = setTimeout(() => {
+    const cur = f.querySelector('[data-pv]');
+    if(!cur || !S) return;
+    const next = pvSlot(cur.dataset.pv, getAt(S.game, JSON.parse(f.dataset.fp)));
+    if(next !== cur.outerHTML) cur.outerHTML = next;
+  }, 450);
+}
+function imageModal(src){
+  closeModal();
+  const root = $('#modal-root');
+  root.innerHTML = `<div class="mback lb" role="dialog" aria-modal="true" aria-label="Image preview"><figure class="lb-fig"><img src="${esc(src)}" alt=""><figcaption class="lb-cap"><span class="lb-dim"></span><span class="mono">${esc(src)}</span><button class="m-x" data-m="close" aria-label="Close">×</button></figcaption></figure></div>`;
+  MODAL = {image:true};
+  const back = root.firstElementChild, img = back.querySelector('img');
+  img.addEventListener('load', () => { back.querySelector('.lb-dim').textContent = `${img.naturalWidth} × ${img.naturalHeight}`; });
+  back.addEventListener('click', e => { if(e.target === back || e.target === img || e.target.closest('[data-m="close"]')) closeModal(); });
+  back.querySelector('.m-x').focus();
+}
 function F_text(p, label, o = {}){
   const v = getAt(S.game, p);
   if(v !== undefined && typeof v !== 'string' && !(o.numish && typeof v === 'number')) return F_json(p, label, {...o, hint:'Unexpected value type, edited as JSON.'});
-  const thumb = o.img && v ? `<img class="uthumb" src="${esc(v)}" alt="" data-thumb>` : '';
   const ctl = `<input class="inp${o.sm ? ' inp-sm' : ''}${o.mono ? ' mono' : ''}" data-k="text"${o.numish ? ' data-numish="1"' : ''}${o.rr ? ' data-rr="1"' : ''} data-p="${pk(p)}" value="${esc(v ?? '')}" placeholder="${esc(o.ph || '')}" autocomplete="off" spellcheck="false"${o.list ? ` list="${o.list}"` : ''}>`;
-  return fld(p, label, thumb ? `<div class="irow">${ctl}${thumb}</div>` : ctl, o);
+  return fld(p, label, o.img ? ctl + pvSlot('one', v) : ctl, o);
 }
 function F_area(p, label, o = {}){
   const v = getAt(S.game, p);
@@ -1425,7 +1469,7 @@ function F_sel(p, label, options, o = {}){
   const v = getAt(S.game, p);
   const opts = options.map(x => Array.isArray(x) ? x : [x, x]);
   const cur = v === undefined ? '' : String(v);
-  let h = (o.noUnset ? '' : `<option value="">${esc(o.unset ?? 'Not set')}</option>`) + opts.map(([val, l]) => `<option value="${esc(val)}"${cur === String(val) ? ' selected' : ''}>${esc(l)}</option>`).join('');
+  let h = (o.noUnset ? (v === undefined ? '<option value="" selected disabled>Choose…</option>' : '') : `<option value="">${esc(o.unset ?? 'Not set')}</option>`) + opts.map(([val, l]) => `<option value="${esc(val)}"${cur === String(val) ? ' selected' : ''}>${esc(l)}</option>`).join('');
   if(v !== undefined && !opts.some(([val]) => String(val) === cur)) h += `<option value="${esc(cur)}" selected>${esc(cur)} (not found)</option>`;
   return fld(p, label, `<select class="inp${o.sm ? ' inp-sm' : ''}" data-k="sel"${o.rr ? ' data-rr="1"' : ''} data-p="${pk(p)}">${h}</select>`, o);
 }
@@ -1472,7 +1516,7 @@ function L_values(p, label, o = {}){
   const rows = arr.map((x, i) => `<div class="vrow2"><input class="inp inp-sm${o.mono ? ' mono' : ''}" data-k="${num ? 'num' : 'text'}" data-keep="1" data-p="${pk(p.concat(i))}" value="${esc(x)}" autocomplete="off" spellcheck="false"><button class="btn btn-xs btn-ghost" data-act="li-del" data-p="${pk(p)}" data-i="${i}">Remove</button></div>`).join('');
   const full = o.max && arr.length >= o.max;
   const add = full ? '' : `<div class="vrow2"><input class="inp inp-sm${o.mono ? ' mono' : ''}" data-k="vadd"${num ? ' data-num="1"' : ''} data-p="${pk(p)}" placeholder="${esc(o.ph || 'Add a value and press Enter')}" ${num ? 'inputmode="decimal"' : ''} autocomplete="off" spellcheck="false"><button class="btn btn-xs" data-act="vadd" data-p="${pk(p)}">Add</button></div>`;
-  return fld(p, label, `<div class="vlist">${rows}${add}</div>`, {...o, wide:o.wide ?? true});
+  return fld(p, label, `<div class="vlist">${rows}${add}</div>${o.img ? pvSlot('list', v) : ''}`, {...o, wide:o.wide ?? true});
 }
 function M_map(p, label, o = {}){
   const v = getAt(S.game, p);
@@ -1492,7 +1536,7 @@ function M_map(p, label, o = {}){
   };
   const rows = ent.map(([k, val]) => `<div class="mrow"><input class="inp inp-sm" data-k="mapkey" data-p="${pk(p)}" data-key="${esc(k)}" value="${esc(k)}" autocomplete="off" spellcheck="false" aria-label="Key">${valCtl(p.concat(k), val)}<button class="btn btn-xs btn-ghost" data-act="map-del" data-p="${pk(p)}" data-key="${esc(k)}">Remove</button></div>`).join('');
   const add = `<div class="mrow"><input class="inp inp-sm" data-k="mapnew" data-p="${pk(p)}" placeholder="${esc(o.keyPh || 'New key')}" autocomplete="off" spellcheck="false" aria-label="New key"><span class="hint">${esc(o.addHint || 'Type a key and press Add')}</span><button class="btn btn-xs" data-act="map-add" data-p="${pk(p)}" data-def="${esc(JSON.stringify(o.def ?? ''))}">Add</button></div>`;
-  return fld(p, label, `<div class="mlist">${rows}${add}</div>`, {...o, wide:o.wide ?? true});
+  return fld(p, label, `<div class="mlist">${rows}${add}</div>${o.img ? pvSlot('map', v) : ''}`, {...o, wide:o.wide ?? true});
 }
 function L_objects(p, itemFn, newItem, o = {}){
   const arr = getAt(S.game, p);
@@ -1528,10 +1572,10 @@ function renderGeneral(){
       F_text(['cards','cardBack'], 'Card back image', {req:1, wide:1, mono:1, img:1, key:'cards.cardBack', ph:'https://…/back.jpg'}),
       F_color(['cards','cardBackColor'], 'Deck pile colour', {key:'cardBackColor', hint:'Colour of the pile height effect on decks.'}),
       F_num(['cards','version'], 'Card list version', {key:'version', hint:'Only for card lists of about 20 MB or more.'}),
-      M_map(['cards','extraCardBacks'], 'Extra card backs by card type', {key:'extraCardBacks', keyPh:'Card type', mono:true, valPh:'https://…', addHint:'A card type, then its back image URL'})
+      M_map(['cards','extraCardBacks'], 'Extra card backs by card type', {key:'extraCardBacks', keyPh:'Card type', mono:true, img:1, valPh:'https://…', addHint:'A card type, then its back image URL'})
     ])),
     secBlock('starter', 'Starter content', grid('grid2', [
-      L_values(['defaultRessources','backgrounds'], 'Default backgrounds', {mono:1, ph:'https://…/background.jpg', key:'defaultRessources.backgrounds'}),
+      L_values(['defaultRessources','backgrounds'], 'Default backgrounds', {mono:1, img:1, ph:'https://…/background.jpg', key:'defaultRessources.backgrounds'}),
       F_text(['defaultRessources','decksUrl'], 'Starter decks URL', {wide:1, mono:1, key:'defaultRessources.decksUrl', ph:'https://…/decks.json'})
     ])),
     secBlock('files', 'Translations and scripts', grid('grid2', [
@@ -1839,6 +1883,7 @@ function onText(t){
   if(v === '' && !t.dataset.keep) v = undefined;
   setVal(p, v);
   afterField(t, p);
+  refreshPv(t);
 }
 function onNum(t){
   const p = JSON.parse(t.dataset.p), s = t.value.trim().replace(',', '.');
@@ -2407,10 +2452,15 @@ function sectionInspector(name){
   else h += F_num(sp.concat('height'), 'Height (vh)', {sm:1, req:!custom, hint:hHint});
   if(!custom){
     const autoOpp = d.alignment === 'START' ? 'END' : d.alignment === 'END' ? 'START' : (d.alignment || '—');
-    h += grid('grid2', [F_sel(sp.concat('alignment'), 'Alignment', ALIGNS, {sm:1, req:1, rr:1}), F_sel(sp.concat('opponentAlignment'), 'Opponent alignment', ALIGNS, {sm:1, unset:`Auto (${autoOpp})`})]);
-    h += F_sel(sp.concat('isHidden'), 'Visibility', HIDDEN, {sm:1, req:1, key:'isHidden'});
+    const inh = k => isObj(parDef) && parDef[k] !== undefined ? {unset:`From ${par} (${parDef[k]})`} : {noUnset:1};
+    h += grid('grid2', [F_sel(sp.concat('alignment'), 'Alignment', ALIGNS, {sm:1, req:1, rr:1, ...inh('alignment')}), F_sel(sp.concat('opponentAlignment'), 'Opponent alignment', ALIGNS, {sm:1, unset:`Auto (${autoOpp})`})]);
+    h += F_sel(sp.concat('isHidden'), 'Are cards hidden', HIDDEN, {sm:1, req:1, key:'isHidden', ...inh('isHidden')});
     h += grid('grid2', [F_sel(sp.concat('direction'), 'Card direction', [['vertical','vertical (full height)']], {sm:1, unset:'horizontal'}), F_sel(sp.concat('heightReference'), 'Height reference', [['horizontal','horizontal (tapped)']], {sm:1, unset:'normal'})]);
-    h += F_text(sp.concat('displayedTitle'), 'Displayed title', {sm:1, ph:name, hint:d.displayedTitle === '' ? 'Empty: nothing is written in the section.' : 'Written in the middle of the section. Leave empty to show the name.'});
+    if(d.displayedTitle === undefined || typeof d.displayedTitle === 'string'){
+      const none = d.displayedTitle === '';
+      const ctl = `<div class="irow"><input class="inp inp-sm" data-k="text" data-p="${pk(sp.concat('displayedTitle'))}" value="${esc(d.displayedTitle ?? '')}" placeholder="${esc(none ? 'No title' : name)}" autocomplete="off" spellcheck="false"${none ? ' disabled' : ''}><label class="chk"><input type="checkbox" data-act="s-notitle"${none ? ' checked' : ''}> No title</label></div>`;
+      h += fld(sp.concat('displayedTitle'), 'Displayed title', ctl, {key:'displayedTitle', hint:none ? 'Nothing is written in the section.' : 'Written in the middle of the section. Empty shows the section name.'});
+    } else h += F_text(sp.concat('displayedTitle'), 'Displayed title', {sm:1, key:'displayedTitle'});
     h += `<div class="fld"><label>Behaviour</label><div class="chkcol">${SEC_BOOLS.map(([k, l]) => `<label class="chk" title="${k}"><input type="checkbox" data-k="chk" data-p="${pk(sp.concat(k))}"${d[k] === true ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>`;
     const lc = d.lockCards;
     h += `<div class="fld"><label>Locked actions <span class="ty">lockCards</span></label><div class="chips">${[['all','All'], ...LOCK_ACTIONS.map(x => [x, x])].map(([v, l]) => { const on = v === 'all' ? lc === true : lc === true || (Array.isArray(lc) && lc.includes(v)); return `<button type="button" class="chip${on ? ' on' : ''}" data-act="s-lock" data-v="${v}">${l}</button>`; }).join('')}</div></div>`;
@@ -2995,7 +3045,7 @@ function templateGame(){
       countersStartingValues:[20],
       sections:{
         layout:{direction:'column', content:[{direction:'row', content:[{section:'Board'}]}, {direction:'row', isSymmetricalForOpponents:true, content:[{section:'Mana', style:{width:'45vh'}}, {section:'Items'}]}]},
-        sectionsDict:{Board:{isHidden:'no', height:18, alignment:'CENTER'}, Mana:{isHidden:'no', height:13, alignment:'START', heightReference:'horizontal'}, Items:{isHidden:'no', height:13, alignment:'END'}}
+        sectionsDict:{Board:{isHidden:'no', height:18, alignment:'CENTER'}, Mana:{isHidden:'no', height:13, alignment:'START'}, Items:{isHidden:'no', height:13, alignment:'END'}}
       }
     }},
     cards:{dataUrl:'', cardBack:''}
@@ -3321,6 +3371,8 @@ const ACT = {
   }, {label:'Unwrap'}); },
   'n-dup': () => { const l = locate(U.selId); if(editable(l) && l.parent) mutate(() => { const c = withIds(stripIds(l.node)); l.parent.content.splice(l.index + 1, 0, c); U.selId = c[LBID]; }, {label:'Duplicate node'}); },
   'n-del': () => { const l = locate(U.selId); if(editable(l)) mutate(() => deleteNode(l.node[LBID]), {label:'Delete node'}); },
+  's-notitle': b => { const d = SX.sectionsDict[U.selSection]; if(isObj(d)) mutate(() => { if(b.checked) d.displayedTitle = ''; else delete d.displayedTitle; }, {label:'Displayed title'}); },
+  'img-view': b => { if(!b.classList.contains('broken')) imageModal(b.dataset.src); },
   'n-opt': b => { const l = locate(U.selId); if(editable(l)) mutate(() => { if(b.checked) l.node.optional = {key:'Option'}; else delete l.node.optional; }, {label:'Optional node'}); },
   'n-sym': b => { const l = locate(U.selId); if(editable(l)) mutate(() => { delete l.node.isSymetricalForOpponents; if(b.checked) l.node.isSymmetricalForOpponents = true; else delete l.node.isSymmetricalForOpponents; }, {label:'Symmetrical node'}); },
   's-convert': () => { const d = SX.sectionsDict[U.selSection]; if(isObj(d) && LEGACY_SIZES[d.height] != null) mutate(() => { d.height = LEGACY_SIZES[d.height]; }, {label:'Convert height'}); },
@@ -3367,7 +3419,7 @@ document.addEventListener('click', e => {
   if(!b || b.disabled || b.closest('.jp') || b.closest('#lib')) return;
   if(b.closest('.menu')) closeMenus();
   if(!S && !['open-file','start-url','new-empty','open-recent','reload-recent','forget-recent'].includes(b.dataset.act)) return;
-  if(b.type === 'checkbox' && !['teams','n-opt','n-sym'].includes(b.dataset.act)) return;
+  if(b.type === 'checkbox' && !['teams','n-opt','n-sym','s-notitle'].includes(b.dataset.act)) return;
   ACT[b.dataset.act]?.(b, e);
 });
 document.addEventListener('input', e => {
@@ -3388,7 +3440,16 @@ document.addEventListener('change', e => {
   if(t.id === 'file-in'){ if(t.files[0]) readFile(t.files[0]); t.value = ''; return; }
   if(!S || !(t instanceof Element) || t.closest('.jp')) return;
   const k = t.dataset.k;
-  if(k === 'sel'){ const p = JSON.parse(t.dataset.p); setVal(p, t.value === '' && !t.dataset.keep ? undefined : t.value); afterField(t, p); }
+  if(k === 'sel'){
+    const p = JSON.parse(t.dataset.p), v = t.value === '' && !t.dataset.keep ? undefined : t.value;
+    if(v === undefined && p.at(-1) === 'type' && p.at(-3) === 'sectionsDict' && isObj(getAt(S.game, p.slice(0, -1)))) commit(() => {
+      const d = getAt(S.game, p.slice(0, -1));
+      delete d.type;
+      for(const [kk, dv] of Object.entries(NEW_SECTION())) if(d[kk] === undefined) d[kk] = dv;
+    }, {label:'Edit type'});
+    else setVal(p, v);
+    afterField(t, p);
+  }
   else if(k === 'chk'){ const p = JSON.parse(t.dataset.p); setVal(p, t.checked ? true : undefined); afterField(t, p); }
   else if(k === 'chkkeep'){ const p = JSON.parse(t.dataset.p); setVal(p, t.checked); afterField(t, p); }
   else if(k === 'mapkey') renameMapKey(t);
@@ -3426,7 +3487,7 @@ document.addEventListener('keydown', e => {
   if(t.id === 'new-rs' && e.key === 'Enter'){ e.preventDefault(); ACT['rs-add'](); return; }
   if(t.dataset?.k === 'secname' && e.key === 'Enter'){ t.blur(); }
 });
-document.addEventListener('error', e => { const t = e.target; if(t instanceof HTMLImageElement && t.hasAttribute('data-thumb')) t.classList.add('broken'); }, true);
+document.addEventListener('error', e => { const t = e.target; if(t instanceof HTMLImageElement && t.hasAttribute('data-thumb')) t.closest('.imgpv')?.classList.add('broken'); }, true);
 
 let dragN = 0;
 const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
