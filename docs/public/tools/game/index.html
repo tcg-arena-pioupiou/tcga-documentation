@@ -133,7 +133,7 @@ input[type=number]::-webkit-inner-spin-button{opacity:.4}
 .bdg.n{background:rgba(255,255,255,.1);color:var(--tx2)}
 
 #shell{display:grid;grid-template-rows:52px minmax(0,1fr) 28px;height:100%}
-.top{display:flex;align-items:center;gap:18px;padding:0 12px 0 16px;background:var(--bs-body-bg-secondary);border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;gap:18px;padding:0 12px 0 16px;background:var(--bs-body-bg-secondary);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap;padding:6px 10px;margin-left:-10px;background:none;border:0;border-radius:var(--r);color:inherit;font:inherit;cursor:pointer;transition:background-color .12s;flex:none}
 .brand:hover{background:var(--bs-body-bg)}
 .brand:hover>span{color:#fff}
@@ -324,10 +324,17 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .bnote b{color:var(--tx)}
 .pnote{padding:10px 14px;margin-bottom:12px;border-radius:var(--r);background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.25);font-size:13px;color:var(--tx2)}
 .pnote b{color:var(--tx)}
-.bld{flex:1;min-height:0;display:grid;gap:1px;background:var(--line);
-  grid-template-columns:minmax(250px,290px) minmax(0,1fr) minmax(340px,24%);
+.bld{position:relative;flex:1;min-height:0;display:grid;gap:1px;background:var(--line);
+  grid-template-columns:var(--bl,minmax(250px,290px)) minmax(0,1fr) var(--br,minmax(340px,24%));
   grid-template-rows:fit-content(42%) minmax(0,1fr);
   grid-template-areas:"lib center insp" "tree center insp"}
+.brsz{position:absolute;z-index:6;touch-action:none;outline:none}
+.brsz.v{top:0;bottom:0;width:8px;margin-left:-4px;cursor:col-resize}
+.brsz.h{height:8px;margin-top:-4px;cursor:row-resize}
+.brsz::after{content:"";position:absolute;background:transparent;transition:background-color .12s}
+.brsz.v::after{top:0;bottom:0;left:3px;width:2px}
+.brsz.h::after{left:0;right:0;top:3px;height:2px}
+.brsz:hover::after,.brsz.on::after,.brsz:focus-visible::after{background:var(--main-color)}
 .b-center{grid-area:center;display:flex;flex-direction:column;min-height:0;min-width:0;background:#111319}
 .b-lib{grid-area:lib}
 .b-tree{grid-area:tree;container:tree/inline-size}
@@ -336,7 +343,6 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .bpane-h{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;padding:8px 14px;background:var(--bs-body-bg-secondary)}
 .bpane-h h3{flex:none}
 .bpane-h .muted,.bpane-h .seg{margin-left:auto}
-.bpane-h.static{position:static;border-top:1px solid var(--line)}
 .bpane-b{padding:0 14px 12px}
 .bempty{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px}
 .lib{display:flex;flex-direction:column;gap:2px}
@@ -367,7 +373,7 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .ico.row{grid-template-columns:repeat(3,1fr)}
 .ico.column{grid-template-rows:repeat(3,1fr)}
 .ico i{background:var(--pip-object);border-radius:1px}
-.tn-row .acts{display:none;gap:2px;margin-left:4px}
+.tn-row .acts{display:none;gap:2px;margin:-2px 0 -2px 4px}
 .tn-row:hover .acts,.tn-row.sel .acts{display:flex}
 @container tree (max-width:320px){
   .tn-row:hover>.bdg,.tn-row.sel>.bdg{display:none}
@@ -394,14 +400,10 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .kvr b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty-insp{padding:22px 14px;color:var(--tx2);font-size:13px}
 .empty-insp b{color:var(--tx)}
-.chk-list{display:flex;flex-direction:column}
-.chk-list .iss{padding:5px 0;cursor:pointer;color:var(--tx2);font-size:12.5px;align-items:flex-start}
-.chk-list .iss .mk{margin-top:5px}
-.chk-list .iss:hover{color:#fff}
 
 .views{container:views/inline-size}
 @container views (max-width:1239px){
-  .bld{grid-template-columns:minmax(236px,min(30%,290px)) minmax(0,1fr);grid-template-rows:fit-content(40%) minmax(0,1fr) 48%;grid-template-areas:"lib center" "tree center" "tree insp"}
+  .bld{grid-template-columns:var(--bl,minmax(236px,min(30%,290px))) minmax(0,1fr);grid-template-rows:fit-content(40%) minmax(0,1fr) var(--bi,48%);grid-template-areas:"lib center" "tree center" "tree insp"}
   .legend{display:none}
 }
 @container views (max-width:940px){
@@ -427,7 +429,7 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 }
 @media (max-width:900px){
   .brand>span,.top-act .btn-ghost{display:none}
-  .top{gap:8px}
+  .topbar{gap:8px}
   .tabs button{padding:0 8px}
 }
 
@@ -483,7 +485,7 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .card.back::after{content:"";position:absolute;inset:28%;background:var(--logo-a) no-repeat center/contain;opacity:.92}
 .card.back.h::after{inset:22% 34%}
 .count{position:absolute;right:calc(-.5 * var(--vh));bottom:calc(-.2 * var(--vh));z-index:2;font:700 calc(1.4 * var(--vh))/1 var(--font);background:#0b0e13;color:#fff;padding:calc(.3 * var(--vh)) calc(.5 * var(--vh));border-radius:3px;border:1px solid rgba(255,255,255,.25)}
-.pls.top .count{rotate:180deg}
+.pls.top .cw{rotate:180deg}
 .pv-tag{position:absolute;left:0;top:0;z-index:5;font:600 calc(1.15 * var(--vh))/1 var(--font);padding:calc(.35 * var(--vh)) calc(.6 * var(--vh));background:hsl(var(--h) 55% 36% / .92);color:#fff;border-bottom-right-radius:3px;border-top-left-radius:var(--vh);pointer-events:none;white-space:nowrap}
 .pls.top .pv-tag{rotate:180deg;transform-origin:center}
 .pv-missing{display:flex;align-items:center;justify-content:center;height:calc(8 * var(--vh));border:1px dashed #ff6b6b;background:rgba(255,107,107,.15);border-radius:var(--vh);font:600 calc(1.3 * var(--vh)) var(--font);color:#ffb3b3;width:100%}
@@ -497,7 +499,7 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 .pv-pile{position:absolute;top:calc(100% - 9.5 * var(--vh));width:calc(10.4 * var(--vh));height:calc(14.5 * var(--vh));pointer-events:none}
 .pv-pile .card{width:100%;height:100%}
 .pv-pile b{position:absolute;left:0;right:0;top:calc(1.2 * var(--vh));text-align:center;font:700 calc(4 * var(--vh))/1 var(--font);text-shadow:0 0 calc(.6 * var(--vh)) #000;z-index:2}
-.pls.top .pv-pile b{rotate:180deg;top:auto;bottom:calc(1.2 * var(--vh))}
+.pls.top .pv-pile{rotate:180deg}
 .pv-counter{position:absolute;width:calc(18 * var(--vh));z-index:6;pointer-events:none}
 .pv-counter .nm{background:#2a3345;border-radius:var(--bs-border-radius) var(--bs-border-radius) 0 0;padding:calc(.3 * var(--vh)) calc(.8 * var(--vh));font:600 calc(1.25 * var(--vh))/1.2 var(--font);color:#cfd6e4}
 .pv-counter .val{background:#1d2a44;border-radius:0 0 var(--bs-border-radius) var(--bs-border-radius);padding:calc(.4 * var(--vh));text-align:center;font:600 calc(3.6 * var(--vh))/1 var(--font)}
@@ -518,7 +520,7 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
 <div id="start" hidden></div>
 
 <div id="shell" hidden>
-  <header class="top">
+  <header class="topbar">
     <button class="brand" data-act="home" title="Back to your recent games"><b class="brand-name">TCG <span class="brand-a" role="img" aria-label="A"></span>rena</b><span>Game file editor</span></button>
     <nav class="tabs" id="tabs">
       <button data-act="tab" data-tab="general">General</button>
@@ -576,7 +578,7 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
               <div class="budget" id="budget"></div>
             </div>
             <div class="stage" id="stage"><div class="screen-wrap" id="wrap"><div class="screen" id="screen"></div></div></div>
-            <div class="legend">Click a section to edit it. Boards on top are rotated like in TCG Arena. Hand, decks, counters and chat are placeholders.</div>
+            <div class="legend">Click a section to edit it.</div>
           </section>
           <div class="bpane b-lib">
             <div class="bpane-h"><h3>Sections</h3><span class="muted small" id="lib-count"></span></div>
@@ -601,9 +603,10 @@ body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
           </div>
           <div class="bpane b-insp">
             <div id="insp"></div>
-            <div class="bpane-h static"><h3>Checks</h3><span class="muted small" id="bchk-sum"></span></div>
-            <div class="bpane-b"><div class="chk-list" id="bchk"></div></div>
           </div>
+          <div class="brsz v" data-r="left" role="separator" aria-orientation="vertical" aria-label="Resize the Sections and Layout column" title="Drag to resize · double-click to reset" tabindex="0" hidden></div>
+          <div class="brsz v" data-r="right" role="separator" aria-orientation="vertical" aria-label="Resize the inspector" title="Drag to resize · double-click to reset" tabindex="0" hidden></div>
+          <div class="brsz h" data-r="insp" role="separator" aria-orientation="horizontal" aria-label="Resize the preview and the inspector" title="Drag to resize · double-click to reset" tabindex="0" hidden></div>
         </div>
       </section>
       <section class="view" id="v-issues"></section>
@@ -760,9 +763,9 @@ let saveOk = true;
 
 /* TCG Arena's own board values: card height ÷ section height, cards drawn per section, scale of the boards that are not yours */
 const CARD_SCALE = 0.935;
-const DEFAULT_CARDS = 3;
+const DEFAULT_CARDS = 1;
 const BOARD_SCALE = {'1vAll':{2:1, 3:0.5, 4:0.33, 5:0.25}, '2v2':{4:0.75}};
-const DEFAULT_PREFS = {res:'1920x1080', mode:'1vAll', opponents:1, showChrome:true, counts:{}, optOn:{}, json:{open:true, dock:'right', frac:0.5, hfrac:0.42, scope:'tab'}};
+const DEFAULT_PREFS = {res:'1920x1080', mode:'1vAll', opponents:1, showChrome:true, counts:{}, optOn:{}, bld:{left:null, right:null, insp:null}, json:{open:true, dock:'right', frac:0.5, hfrac:0.42, scope:'tab'}};
 function loadPrefs(){
   const d = clone(DEFAULT_PREFS);
   try {
@@ -773,6 +776,7 @@ function loadPrefs(){
     d.json = {...d.json, ...(isObj(o.json) ? o.json : {}), popped:false};
     if(isObj(o.counts)) d.counts = o.counts;
     if(isObj(o.optOn)) d.optOn = o.optOn;
+    if(isObj(o.bld)) for(const k of ['left','right','insp']) if(typeof o.bld[k] === 'number' && o.bld[k] > 0) d.bld[k] = o.bld[k];
     return d;
   } catch(e){ return d; }
 }
@@ -976,9 +980,6 @@ function sectionNames(gp){
   const d = RXof(gp).sectionsDict;
   return [...Object.keys(d), ...Object.keys(BUILTIN).filter(b => !(b in d))];
 }
-function deckSections(gp){
-  return Object.entries(RXof(gp).sectionsDict).filter(([, s]) => isObj(s) && s.alignment === 'DECK').map(([k]) => k);
-}
 function mkSX(getGp){
   return {
     get s(){ const g = S && isObj(S.game.gameplay) ? S.game.gameplay[getGp()] : null; return isObj(g) && isObj(g.sections) ? g.sections : null; },
@@ -1146,7 +1147,6 @@ function validateGameplay(gp, add){
   }
   if(!formatsUsing(gp).length && !extendedBy(gp).length) G('info', `No format uses the gameplay "${gp}".`, []);
   const known = sectionNames(gp);
-  const decks = ['Deck', ...deckSections(gp)];
   const m = o.mulligan;
   const perSeat = isObj(m) && Object.keys(m).some(k => k === 'default' || /^\d+$/.test(k));
   if(!isObj(m)) G('error', 'mulligan.startingHandSize is required.', ['mulligan','startingHandSize']);
@@ -1160,7 +1160,6 @@ function validateGameplay(gp, add){
       else if(Array.isArray(st)) st.forEach(x => { if(!MULL_STEPS.includes(x)) G('error', `${part}.steps: unknown step "${x}".`, ['mulligan', part, 'steps']); });
     }
   }
-  if(!isObj(o.newTurn) || typeof o.newTurn.drawOnStart !== 'boolean') G('error', 'newTurn.drawOnStart is required.', ['newTurn','drawOnStart']);
   if(isObj(o.newTurn)){
     if(o.newTurn.turnOrder !== undefined && !TURN_ORDERS.includes(o.newTurn.turnOrder)) G('error', `Unknown turnOrder "${o.newTurn.turnOrder}".`, ['newTurn','turnOrder']);
     if(o.newTurn.drawPerTurn !== undefined && typeof o.newTurn.drawPerTurn !== 'number') G('error', 'drawPerTurn must be a number.', ['newTurn','drawPerTurn']);
@@ -1200,7 +1199,7 @@ function validateGameplay(gp, add){
         if(!isObj(e)) { G('error', `Board setup ${i + 1} is not an object.`, ep); return; }
         if(e.drawFromTop && e.createCardId) G('error', `Board setup ${i + 1}: use drawFromTop or createCardId, not both.`, ep);
         if(!e.drawFromTop && !e.createCardId) G('error', `Board setup ${i + 1}: set drawFromTop or createCardId.`, ep);
-        if(e.drawFromTop && !decks.includes(e.drawFromTop)) G('warn', `Board setup ${i + 1}: "${e.drawFromTop}" is not Deck or an extra deck (a DECK section).`, ep.concat('drawFromTop'));
+        if(e.drawFromTop && !known.includes(e.drawFromTop)) G('error', `Board setup ${i + 1}: the section "${e.drawFromTop}" does not exist.`, ep.concat('drawFromTop'));
         if(typeof e.count !== 'number') G('error', `Board setup ${i + 1}: count is required.`, ep.concat('count'));
         if(!e.destination) G('error', `Board setup ${i + 1}: destination is required.`, ep.concat('destination'));
         else if(!known.includes(e.destination)) G('error', `Board setup ${i + 1}: the section "${e.destination}" does not exist.`, ep.concat('destination'));
@@ -1296,6 +1295,20 @@ function styleToCss(st){
   for(const [k, v] of Object.entries(st || {})){ if(v == null || v === '' || typeof v === 'object' || typeof v === 'boolean') continue; out += `${kebab(k)}:${cssVal(k, v)};`; }
   return out;
 }
+/* Replaces preset heights (SMALL, DEFAULT, MEDIUM, BIG, HUGE) with their vh value; returns how many were replaced */
+function convertPresetHeights(sections){
+  let n = 0;
+  const dict = isObj(sections) && isObj(sections.sectionsDict) ? sections.sectionsDict : null;
+  if(dict) for(const d of Object.values(dict)){
+    if(isObj(d) && typeof d.height === 'string' && LEGACY_SIZES[d.height] != null){ d.height = LEGACY_SIZES[d.height]; n++; }
+  }
+  return n;
+}
+function convertGamePresets(game){
+  let n = 0;
+  if(isObj(game) && isObj(game.gameplay)) for(const gp of Object.values(game.gameplay)) if(isObj(gp)) n += convertPresetHeights(gp.sections);
+  return n;
+}
 function sectionHeight(d){
   if(!isObj(d)) return NaN;
   if(typeof d.height === 'string' && LEGACY_SIZES[d.height] != null) return LEGACY_SIZES[d.height];
@@ -1325,13 +1338,13 @@ function validateSections(gp, add){
   const A = (sev, msg, extra = {}) => add(sev, msg, loc(extra));
   if(!isObj(sx.s.layout)) A('error', 'sections.layout is missing.', {p:['gameplay', gp, 'sections', 'layout']});
   if(!isObj(sx.s.sectionsDict)) A('error', 'sections.sectionsDict is missing.', {p:['gameplay', gp, 'sections', 'sectionsDict']});
-  const used = {}, leaves = {layout:[], shared:[]};
-  treeWalk(sx, (n, key) => {
+  const used = {};
+  treeWalk(sx, n => {
     if(isC(n)){
       if(!['row','column'].includes(n.direction)) A('error', `A container has direction "${n.direction ?? ''}": use "row" or "column".`, {id:n[LBID]});
       if(!n.content.length) A('info', `An empty ${n.direction === 'row' ? 'row' : 'column'} shows nothing.`, {id:n[LBID]});
     } else if(typeof n.section !== 'string' || !n.section) A('error', 'A node has neither "section" nor "content".', {id:n[LBID]});
-    else { (used[n.section] ||= []).push(n[LBID]); leaves[key].push(n); }
+    else (used[n.section] ||= []).push(n[LBID]);
     if(n.optional != null && !optKey(n)) A('warn', 'An optional node has no key, so players cannot toggle it.', {id:n[LBID]});
     if(n.isSymetricalForOpponents) A('info', 'A node uses the old spelling isSymetricalForOpponents.', {id:n[LBID]});
   });
@@ -1361,14 +1374,6 @@ function validateSections(gp, add){
     }
     if(!used[nm]) A('info', `"${nm}" is defined but not placed.`, {sec:nm});
   }
-  for(const key of ['layout','shared']){
-    const Lv = leaves[key]; let laterStandard = false;
-    for(let i = Lv.length - 1; i >= 0; i--){
-      const cu = isCustom(defOfX(sx, Lv[i].section));
-      if(!cu) laterStandard = true;
-      else if(laterStandard) A('info', `Custom section "${Lv[i].section}" comes before other sections: place it last so they don't cover its inputs.`, {id:Lv[i][LBID], sec:Lv[i].section});
-    }
-  }
   if(sx.sharedZone && !(typeof sx.sharedZone.height === 'number' && sx.sharedZone.height >= 0)) A('error', 'The shared zone needs a height in vh (TCG Arena falls back to 10).', {tree:'shared'});
   const m = U.metrics;
   if(gp === U.gp && m){
@@ -1383,7 +1388,6 @@ const scheduleValidate = debounce(() => {
   renderStatus();
   renderTabBadge();
   if(U.tab === 'issues') renderIssues();
-  if(U.tab === 'sections') renderBuilderChecks();
 }, 150);
 
 /* ---------- Form fields ---------- */
@@ -1624,7 +1628,7 @@ function renderGameplay(){
   const ibs = o.beforeGameStart?.initialBoardSetup;
   const ibsPerSeat = isObj(ibs);
   const setupItem = (ip, it) => grid('grid3', [
-    F_sel(ip.concat('drawFromTop'), 'Draw from the top of', ['Deck', ...deckSections(gp)], {unset:'Nothing', key:'drawFromTop'}),
+    F_sel(ip.concat('drawFromTop'), 'Draw from the top of', ['Deck', ...secs.filter(x => x !== 'Deck')], {unset:'Nothing', key:'drawFromTop'}),
     F_text(ip.concat('createCardId'), 'Or create the card', {mono:1, key:'createCardId', ph:'card id'}),
     F_num(ip.concat('count'), 'Count', {req:1}),
     F_sel(ip.concat('destination'), 'Destination', secs, {req:1}),
@@ -1645,7 +1649,7 @@ function renderGameplay(){
     ])),
     secBlock('mulligan', 'Mulligan', mull, {right: `<div class="seg"><button class="${perSeat ? '' : 'on'}" data-act="mull-mode" data-v="same">Same for all seats</button><button class="${perSeat ? 'on' : ''}" data-act="mull-mode" data-v="seat">Per seat</button></div>`}),
     secBlock('turn', 'New turn', grid('grid2', [
-      F_bool(b.concat('newTurn','drawOnStart'), 'Starting player draws on the first turn', {req:1, key:'drawOnStart'}),
+      F_bool(b.concat('newTurn','drawOnStart'), 'Starting player draws on the first turn', {key:'drawOnStart'}),
       F_num(b.concat('newTurn','drawPerTurn'), 'Cards drawn each turn', {key:'drawPerTurn'}),
       F_bool(b.concat('newTurn','sharedTurn'), 'All players act at the same time', {key:'sharedTurn'}),
       F_sel(b.concat('newTurn','turnOrder'), 'Turn order', TURN_ORDERS, {key:'turnOrder'}),
@@ -2182,12 +2186,13 @@ function dims(){
 const sharedHeight = () => RX.sharedZone ? (typeof RX.sharedZone.height === 'number' ? RX.sharedZone.height : 10) : null;
 const boardHeightVh = () => { const x = sharedHeight(); return x != null ? (100 - x) / 2 - 12 : 38; };
 function cardBackColor(){ const c = S.game.cards?.cardBackColor; return typeof c === 'string' && /^[#a-zA-Z0-9(),.\s%]+$/.test(c) ? c : '#26324a'; }
-function handHtml(back){
+function handHtml(back, upright){
   let h = '';
+  const flip = upright ? ' translateY(-140%) rotate(180deg)' : '';
   const n = 6, step = 10.8, w = 11.7, hh = 16.3;
   for(let i = 0; i < n; i++){
     const off = i - (n - 1) / 2;
-    h += `<div class="card ${back ? 'back' : 'face'}" style="--h:${(i * 57) % 360};width:${vh(w)};height:${vh(hh)};left:${vh(off * step - w / 2)};top:${vh(Math.abs(off) * Math.abs(off) * .35)};transform:rotate(${off * 2}deg)"></div>`;
+    h += `<div class="card ${back ? 'back' : 'face'}" style="--h:${(i * 57) % 360};width:${vh(w)};height:${vh(hh)};left:${vh(off * step - w / 2)};top:${vh(Math.abs(off) * Math.abs(off) * .35)};transform:rotate(${off * 2}deg)${flip}"></div>`;
   }
   return `<div class="pv-hand">${h}</div>`;
 }
@@ -2217,7 +2222,7 @@ function plsHtml(p, place, mode, count){
   const ctx = {side: opp ? 'opp' : 'me', rev: top, game: fakeGame(opp ? 'opp' : 'me')};
   const sc = boardScale(mode, place, count);
   const tf = `transform:translate(-50%,-50%) scale(${sc})${top ? ' rotate(180deg)' : ''}`;
-  const sar = `<div class="sar${mode === '2v2' ? ' v2' : ''}" style="${tf}"><div class="lbsw" style="height:${vh(boardHeightVh())}">${nodeHtml(RX.layout, ctx, false)}</div>${P.showChrome ? handHtml(opp) + pilesHtml() : ''}</div>`;
+  const sar = `<div class="sar${mode === '2v2' ? ' v2' : ''}" style="${tf}"><div class="lbsw" style="height:${vh(boardHeightVh())}">${nodeHtml(RX.layout, ctx, false)}</div>${P.showChrome ? handHtml(opp, top) + pilesHtml() : ''}</div>`;
   const pos = p.counter.split(' ');
   const cpos = (pos[0] === 'top' ? `top:${vh(.7)};` : `bottom:${vh(.5)};`) + (pos[1] === 'left' ? `left:${vh(.4)};` : 'right:0;');
   const counter = P.showChrome ? `<div class="pv-counter" style="${cpos}"><div class="nm">${esc(p.label)}</div><div class="val">20</div></div>` : '';
@@ -2292,7 +2297,6 @@ function renderSections(opts = {}){
   renderTools();
   renderPreview();
   if(!opts.skipInspector) renderInspector();
-  renderBuilderChecks();
   scheduleValidate();
   updateBuilderFocus();
 }
@@ -2302,13 +2306,6 @@ function updateBuilderFocus(){
   U.focusPath = U.selSection != null && (!np || !U.selId) ? secPath(U.selSection) : (np || (U.selSection != null ? secPath(U.selSection) : null));
   if(U.selSection != null && np && !isC(getAt(S.game, np))) U.focusPath = secPath(U.selSection);
   highlightPanels(true);
-}
-function renderBuilderChecks(){
-  const list = V.list.map((i, k) => [i, k]).filter(([i]) => i.tab === 'sections' && i.gp === U.gp);
-  list.sort((a, b) => SEV_RANK[b[0].sev] - SEV_RANK[a[0].sev]);
-  const n = {error:0, warn:0, info:0}; list.forEach(([i]) => n[i.sev]++);
-  $('#bchk-sum').textContent = list.length ? [n.error && plural(n.error, 'error'), n.warn && plural(n.warn, 'warning'), n.info && plural(n.info, 'note')].filter(Boolean).join(' · ') : 'All good';
-  $('#bchk').innerHTML = list.length ? list.map(([i, k]) => `<div class="iss" data-act="goto" data-k="${k}"><span class="mk ${SEV_CLS[i.sev]}"></span><span class="iss-t">${esc(i.msg)}</span></div>`).join('') : '<p class="muted small">No problems found.</p>';
 }
 function renderLibrary(){
   const u = usage(), dict = RX.sectionsDict, names = Object.keys(dict);
@@ -2384,8 +2381,7 @@ function nodeInspector(l){
     const list = n.section != null && !names.includes(n.section) ? [n.section, ...names] : names;
     h += F_sel(np.concat('section'), 'Section', list, {sm:1, noUnset:1, rr:1});
   }
-  h += grid('grid2', [F_text(np.concat('style','width'), 'Width', {sm:1, mono:1, ph:'auto'}), F_text(np.concat('style','flex'), 'Flex', {sm:1, mono:1, numish:1, ph:'auto'})]);
-  h += F_json(np.concat('style'), 'Style', {rows:3, ph:'{ "marginLeft": "2vh" }', hint:'Raw CSS as JSON, camelCase keys. A width also becomes minWidth and maxWidth in TCG Arena.'});
+  h += F_json(np.concat('style'), 'Style', {rows:4, ph:'{ "width": "30vh", "flex": 1, "marginLeft": "2vh" }', hint:'Raw CSS as JSON, camelCase keys. A width also becomes minWidth and maxWidth in TCG Arena.'});
   h += `<label class="chk"><input type="checkbox" data-act="n-opt"${n.optional != null ? ' checked' : ''}> Optional (players can toggle it)</label>`;
   if(n.optional != null) h += F_text(np.concat('optional','key'), 'Toggle label', {sm:1, key:'optional.key', hint:'Nodes sharing a label toggle together. Disabled when a game starts.'});
   h += `<div class="fld"><label class="chk" style="color:var(--tx);font-weight:500"><input type="checkbox" data-act="n-sym"${isSymFlag(n) ? ' checked' : ''}> Symmetrical for opponents</label><div class="hint">Reverses the order on the opponent side, which is rotated 180°, so it reads like yours. Also swaps marginLeft and marginRight.${n.isSymetricalForOpponents ? ' <span class="warn-tx">Uses the old spelling isSymetricalForOpponents: toggling rewrites it.</span>' : ''}</div></div>`;
@@ -2893,6 +2889,66 @@ function popOut(){
     layoutDock();
   }, 700);
 }
+/* Sections view: column and row sizes set by dragging the separators */
+const clampN = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+function bldLimits(w){ return {left:[200, Math.min(w * .4, 480)], right:[300, Math.min(w * .5, 800)], insp:[.2, .8]}; }
+function applyBldSizes(){
+  const bld = $('#bld'); if(!bld) return;
+  const lim = bldLimits(bld.clientWidth);
+  const set = (v, k, unit, scale = 1) => P.bld[k] != null ? bld.style.setProperty(v, clampN(P.bld[k], ...lim[k]) * scale + unit) : bld.style.removeProperty(v);
+  set('--bl', 'left', 'px'); set('--br', 'right', 'px'); set('--bi', 'insp', '%', 100);
+  placeBldHandles();
+}
+function placeBldHandles(){
+  const bld = $('#bld'); if(!bld) return;
+  const hs = {}; $$('#bld .brsz').forEach(h => hs[h.dataset.r] = h);
+  const b = bld.getBoundingClientRect();
+  const grid = !!b.width && getComputedStyle(bld).display === 'grid';
+  if(!grid){ Object.values(hs).forEach(h => h.hidden = true); return; }
+  const lib = $('#bld .b-lib').getBoundingClientRect(), insp = $('#bld .b-insp').getBoundingClientRect();
+  const wide = insp.top - b.top < 2;
+  hs.left.hidden = false; hs.left.style.left = (lib.right - b.left + .5) + 'px';
+  hs.right.hidden = !wide; if(wide) hs.right.style.left = (insp.left - b.left - .5) + 'px';
+  hs.insp.hidden = wide;
+  if(!wide){ hs.insp.style.top = (insp.top - b.top - .5) + 'px'; hs.insp.style.left = (insp.left - b.left) + 'px'; hs.insp.style.width = insp.width + 'px'; }
+}
+function bindBldResize(){
+  const bld = $('#bld');
+  for(const h of $$('#bld .brsz')){
+    const k = h.dataset.r, rows = k === 'insp';
+    const current = () => {
+      const b = bld.getBoundingClientRect(), r = (k === 'left' ? $('#bld .b-lib') : $('#bld .b-insp')).getBoundingClientRect();
+      return k === 'left' ? r.width : k === 'right' ? r.width : r.height / b.height;
+    };
+    const put = v => { P.bld[k] = clampN(v, ...bldLimits(bld.clientWidth)[k]); applyBldSizes(); fit(); };
+    const move = e => {
+      const b = bld.getBoundingClientRect();
+      put(k === 'left' ? e.clientX - b.left : k === 'right' ? b.right - e.clientX : (b.bottom - e.clientY) / b.height);
+    };
+    const end = e => {
+      h.releasePointerCapture?.(e.pointerId);
+      h.classList.remove('on'); document.body.classList.remove('resizing', 'rows');
+      h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', end); h.removeEventListener('pointercancel', end);
+      savePrefs();
+    };
+    h.addEventListener('pointerdown', e => {
+      if(e.button !== 0) return;
+      e.preventDefault();
+      h.setPointerCapture(e.pointerId);
+      h.classList.add('on'); document.body.classList.add('resizing'); if(rows) document.body.classList.add('rows');
+      h.addEventListener('pointermove', move); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+    });
+    h.addEventListener('dblclick', () => { P.bld[k] = null; applyBldSizes(); fit(); savePrefs(); });
+    h.addEventListener('keydown', e => {
+      const grow = {left:'ArrowRight', right:'ArrowLeft', insp:'ArrowUp'}[k], shrink = {left:'ArrowLeft', right:'ArrowRight', insp:'ArrowDown'}[k];
+      if(e.key !== grow && e.key !== shrink) return;
+      e.preventDefault();
+      const step = (rows ? .02 : 16) * (e.shiftKey ? 4 : 1) * (e.key === grow ? 1 : -1);
+      put(current() + step); savePrefs();
+    });
+  }
+  new ResizeObserver(() => applyBldSizes()).observe(bld);
+}
 function bindDockResize(){
   const r = $('#jrsz');
   const move = e => {
@@ -2964,6 +3020,7 @@ function loadGame(game, src, indent){
 async function openGame(game, src, indent, key, isNew){
   await leaveCurrent();
   S = {key:key || newKey(), game, meta:{...newMeta(), source:src.source || '', fileName:src.name || 'gamefile.json'}, indent:indent ?? 4};
+  if(src.converted) S.meta.edited = Date.now();
   resetSession();
   ensureIds();
   U.gp = firstGp();
@@ -2971,7 +3028,8 @@ async function openGame(game, src, indent, key, isNew){
   await save();
   await trimRecents(S.key);
   const n = V.counts.error;
-  toast(isNew ? 'New game created' : `Opened ${S.game.name || src.name || 'the game file'}` + (n ? ` · ${plural(n, 'error')} to review` : ''));
+  const conv = src.converted ? ` · ${plural(src.converted, 'preset height')} converted to vh` : '';
+  toast(isNew ? 'New game created' : `Opened ${S.game.name || src.name || 'the game file'}` + conv + (n ? ` · ${plural(n, 'error')} to review` : ''), conv ? {long:true} : undefined);
 }
 const newGame = () => openGame(templateGame(), {name:'gamefile.json', source:''}, 4, null, true);
 function classify(o){
@@ -2990,6 +3048,7 @@ async function importText(text, src){
   if(kind === 'cards'){ toast('This is a card list, not a game file. Open it in the Card list editor.', {type:'err', long:true}); return; }
   if(kind === 'sections'){
     if(!S || U.gp == null){ toast('Open a game file first, then drop the sections onto it.', {type:'err', long:true}); return; }
+    convertPresetHeights(o);
     confirmModal('Import these sections?', `They replace the sections of the gameplay <b>${esc(U.gp)}</b>. You can undo this.`, 'Replace sections', () => {
       commit(() => { S.game.gameplay[U.gp].sections = o; ensureIds(); U.selId = null; U.selSection = null; }, {label:'Import sections'});
       setTab('sections');
@@ -2997,7 +3056,8 @@ async function importText(text, src){
     return;
   }
   if(kind !== 'game'){ toast('This file does not look like a gamefile.json.', {type:'err', long:true}); return; }
-  loadGame(o, {...src, force:src.mode === 'replace'}, detectIndent(text));
+  const converted = convertGamePresets(o);
+  loadGame(o, {...src, force:src.mode === 'replace', converted}, detectIndent(text));
 }
 async function readFile(file){
   const done = busy('Reading ' + file.name);
@@ -3374,13 +3434,14 @@ window.addEventListener('dragenter', e => { if(!hasFiles(e)) return; e.preventDe
 window.addEventListener('dragover', e => { if(!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
 window.addEventListener('dragleave', e => { if(!hasFiles(e)) return; dragN = Math.max(0, dragN - 1); if(!dragN) $('#drop-ov').hidden = true; });
 window.addEventListener('drop', e => { if(!hasFiles(e)) return; e.preventDefault(); dragN = 0; $('#drop-ov').hidden = true; const f = e.dataTransfer.files[0]; if(f) readFile(f); });
-window.addEventListener('pagehide', () => { closePopouts(); if(S){ scheduleSave.cancel(); save(); } });
+window.addEventListener('pagehide', () => { closePopouts(); savePrefs.flush(); if(S){ scheduleSave.cancel(); save(); } });
 document.addEventListener('visibilitychange', () => { if(document.hidden && S){ scheduleSave.cancel(); save(); } });
 
 /* ---------- Init ---------- */
 async function init(){
   buildUtilities();
   bindBuilder();
+  bindBldResize();
   bindDockResize();
   mountPanel($('#jdock'), document, false);
   try { const r = await idb.get('recents'); RECENTS = Array.isArray(r) ? r : []; } catch(e){ saveOk = false; }
