@@ -579,7 +579,6 @@ const RULES = {
   'image-url':       ['warn', 'Suspicious image URL', 'The image is not an absolute http(s) URL.'],
   'image-broken':    ['warn', 'Image does not load', 'The image URL failed to load in this browser.'],
   'dup-image':       ['warn', 'Shared image', 'Several cards use the same front image. Often a duplicated card whose image was not updated.'],
-  'same-name':       ['warn', 'Same name, different stats', 'TCG Arena groups cards that share a name as alternate arts of one card. Versions with a different type or cost need distinct names.'],
   'case-variant':    ['warn', 'Inconsistent spelling', 'The value only differs by letter case from a more common value, so it would show up as a separate filter value.'],
   'whitespace':      ['warn', 'Extra spaces', 'Leading or trailing spaces create separate filter values.'],
   'empty-value':     ['info', 'Empty value', 'The field is present on the card but empty.'],
@@ -789,7 +788,7 @@ function defaultSettings() {
   return {
     langs: [], legalCodes: [], advancedMana: false, imageTemplate: '',
     format: 'line', exportOrder: 'file', fileName: 'cards.json', source: '',
-    checks: { sameName: true, caseVariants: true, whitespace: true, dupImages: true, translations: true, empty: true },
+    checks: { caseVariants: true, whitespace: true, dupImages: true, translations: true, empty: true },
   };
 }
 function normField(f) { return { key: String(f.key), type: FTYPES[f.type] ? f.type : 'string', required: !!f.required, reqTypes: Array.isArray(f.reqTypes) ? f.reqTypes : [], tr: !!f.tr, list: !!f.list }; }
@@ -1267,14 +1266,6 @@ function validate() {
     if (nm) { let g = names.get(nm); if (!g) names.set(nm, g = []); g.push(id); }
   }
 
-  if (ck.sameName) {
-    for (const [nm, ids] of names) {
-      if (ids.length < 2) continue;
-      const sig = id => { const c = S.cards.get(id), f = frontOf(c) || {}; return tv(f.type ?? c.type).trim() + '|' + manaValue(f.cost ?? c.cost); };
-      if (new Set(ids.map(sig)).size < 2) continue;
-      for (const id of ids) add(id, 'same-name', `"${nm}" is also the name of ${listOthers(ids, id)}`, 'front.name');
-    }
-  }
   if (ck.dupImages) for (const ids of imgs.values()) if (ids.length > 1) for (const id of ids) add(id, 'dup-image', 'Same image as ' + listOthers(ids, id), 'front.image');
 
   const variants = new Map();
@@ -2127,7 +2118,7 @@ function altArtsHtml(id, c) {
   const g = V.names.get(nameKey(c));
   if (!g || g.length < 2) return '';
   const o = g.filter(x => x !== id);
-  return `<div class="alts"><span class="muted">Same name, grouped as alternate arts in game:</span>${o.slice(0, 8).map(x => `<button class="lnk mono" data-act="open" data-id="${esc(x)}">${esc(x)}</button>`).join('')}${o.length > 8 ? `<span class="muted">+${o.length - 8}</span>` : ''}</div>`;
+  return `<div class="alts"><span class="muted" title="Cards sharing a name are variants of the same card, with an alternate skin">Card variants:</span>${o.slice(0, 8).map(x => `<button class="lnk mono" data-act="open" data-id="${esc(x)}">${esc(x)}</button>`).join('')}${o.length > 8 ? `<span class="muted">+${o.length - 8}</span>` : ''}</div>`;
 }
 function previewHtml(c) {
   if (!isObj(c)) return '';
@@ -2450,7 +2441,7 @@ function renderSettings() {
     <section class="sec"><h3>Card images</h3><p class="muted small">Used to fill the image of new cards and missing images. <span class="mono">{id}</span> is the card id, <span class="mono">{id_lower}</span> its lowercase version, and <span class="mono">{set}</span> or any other <span class="mono">{field}</span> the value of that field.</p><div class="irow"><input class="inp mono" id="tpl" data-set="tpl" value="${esc(st.imageTemplate)}" placeholder="https://example.com/cards/{id}.webp" autocomplete="off" spellcheck="false"><button class="btn btn-sec" data-act="tpl-detect">Detect from cards</button></div><div class="hint" id="tpl-prev" style="margin-top:6px"></div><div class="row-btns"><button class="btn btn-sm btn-sec" data-act="tpl-fill"${missing && st.imageTemplate ? '' : ' disabled'}>Fill ${plural(missing, 'missing image')}</button></div></section>
     <section class="sec"><h3>Legality codes</h3><p class="muted small">The legalityCode of each format in gamefile.json. Every card can then be legal, not legal, or limited to a number of copies.</p><div class="codes">${codes.length ? codes.map(c => `<span class="tag"><span class="mono">${esc(c)}</span>${st.legalCodes.includes(c) && !V.codes.has(c) ? `<button type="button" data-act="code-rm" data-code="${esc(c)}" aria-label="Remove ${esc(c)}">×</button>` : '<span style="width:8px"></span>'}</span>`).join('') : '<span class="muted small">None yet.</span>'}</div><div class="irow"><input class="inp" id="set-code" placeholder="Add a code, e.g. STD" autocomplete="off" spellcheck="false"><button class="btn btn-sec" data-act="code-add">Add code</button></div></section>
     <section class="sec"><h3>Costs</h3><label class="chk"><input type="checkbox" data-set="adv"${st.advancedMana ? ' checked' : ''}> Advanced mana</label><p class="muted small" style="margin-top:6px">Face costs can use mana symbols ({2}{R}, {C}, {W/U}, {2/G}) and the _mana abilities editor appears. The root cost stays a number: the mana value.</p></section>
-    <section class="sec"><h3>Checks</h3><div class="chkcol">${ck('sameName', 'Same name, different stats', 'cards sharing a name are grouped as alternate arts')}${ck('caseVariants', 'Inconsistent spelling', '"Rare" and "rare" in the same field')}${ck('whitespace', 'Extra spaces')}${ck('dupImages', 'Shared images')}${ck('empty', 'Empty values')}${ck('translations', 'Missing translations')}</div></section>
+    <section class="sec"><h3>Checks</h3><div class="chkcol">${ck('caseVariants', 'Inconsistent spelling', '"Rare" and "rare" in the same field')}${ck('whitespace', 'Extra spaces')}${ck('dupImages', 'Shared images')}${ck('empty', 'Empty values')}${ck('translations', 'Missing translations')}</div></section>
     <section class="sec"><h3>Export</h3><div class="grid3" style="grid-template-columns:1.4fr 1fr 1fr"><div class="fld"><label for="set-fname">File name</label><input class="inp mono" id="set-fname" data-set="fname" value="${esc(st.fileName)}" autocomplete="off" spellcheck="false"></div><div class="fld"><label for="set-fmt">Format</label><select class="inp" id="set-fmt" data-set="fmt"><option value="min"${st.format === 'min' ? ' selected' : ''}>Minified</option><option value="line"${st.format === 'line' ? ' selected' : ''}>One card per line</option><option value="pretty"${st.format === 'pretty' ? ' selected' : ''}>Indented</option></select></div><div class="fld"><label for="set-ord">Card order</label><select class="inp" id="set-ord" data-set="ord"><option value="file"${st.exportOrder === 'file' ? ' selected' : ''}>As in the list (#)</option><option value="id"${st.exportOrder === 'id' ? ' selected' : ''}>Sorted by id</option></select></div></div><p class="hint" style="margin-top:8px">One card per line keeps git diffs readable. Keys inside each card follow the order of the Fields tab.</p></section>
     <section class="sec"><h3>Session</h3><p class="muted small">Your work is saved automatically in this browser and listed on the home screen. Source: <span class="mono">${esc(st.source || 'new list')}</span></p><div class="row-btns"><button class="btn btn-sm btn-sec" data-act="clear-new"${newCount() ? '' : ' disabled'} title="Cards created, duplicated or imported since the list was opened are marked as new">Clear new marks (${fmtN(newCount())})</button><button class="btn btn-sm btn-dng" data-act="forget-current">Remove from this browser</button></div></section>
   </div></div>`;
